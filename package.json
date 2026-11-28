@@ -25,6 +25,7 @@
     "typecheck": "tsc --noEmit",
     "generate-licenses": "node scripts/generate-licenses.js",
     "generate-store-submission-files": "node scripts/generate-store-submission-files.js",
+    "generate-store-whats-new": "node scripts/generate-store-whats-new.js",
     "generate:appx-assets": "node scripts/generate-appx-assets.js",
     "prepare-release-assets": "pnpm run generate-licenses && pnpm run generate-store-submission-files && pnpm run generate:appx-assets",
     "build:win": "pnpm run prepare-release-assets && pnpm run build && electron-builder --win",
