@@ -38,6 +38,10 @@ appx:
   publisher: "CN=371576BB-DE03-41A4-B137-1F16D17E3A56"
   publisherDisplayName: "yhmr"
   applicationId: "ImageOverlayTool"
+  languages:
+    - "en-US"
+    - "ja-JP"
+    - "zh-CN"
 linux:
   target:
     - "AppImage"
