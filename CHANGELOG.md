@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2](https://github.com/yhmr/ImageOverlayTool/compare/v1.3.1...v1.3.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **appx:** declare en-US, ja-JP, and zh-CN languages in Microsoft Store package ([e8e9e86](https://github.com/yhmr/ImageOverlayTool/commit/e8e9e8630799b19a5d338ba7c9b16040eb2766fc))
+* **appx:** declare en-US, ja-JP, and zh-CN languages in Microsoft Store package ([a1210ed](https://github.com/yhmr/ImageOverlayTool/commit/a1210edb166c0178d3b7176a95902683e3ff0c05))
+
 ## [1.3.1](https://github.com/yhmr/ImageOverlayTool/compare/v1.3.0...v1.3.1) (2026-11-25)
 
 
