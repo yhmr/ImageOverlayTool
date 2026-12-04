@@ -13,25 +13,27 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/renderer/components/ui/slider", () => ({
-    Slider: ({ min, max, value, onValueChange }: any) => (
+    Slider: ({ min, max, value, disabled, onValueChange }: any) => (
         <input
             type="range"
             min={min}
             max={max}
             value={value?.[0] ?? 0}
+            disabled={disabled}
             onChange={(event) => onValueChange([Number(event.target.value)])}
         />
     ),
 }));
 
 vi.mock("@/renderer/components/ui/numeric-input", () => ({
-    NumericInput: ({ value, min, max, onCommit }: any) => (
+    NumericInput: ({ value, min, max, disabled, onCommit }: any) => (
         <input
             type="text"
             data-testid="numeric-input"
             data-min={min}
             data-max={max}
             value={value}
+            disabled={disabled}
             onChange={(event) => onCommit(Number(event.target.value))}
         />
     ),
@@ -57,5 +59,22 @@ describe("RotationControl", () => {
 
         fireEvent.change(input, { target: { value: "-33.5" } });
         expect(onRotationChange).toHaveBeenLastCalledWith(-33.5);
+    });
+
+    it("disables slider and numeric input when disabled is true", () => {
+        render(
+            <RotationControl
+                rotation={0}
+                onRotationChange={vi.fn()}
+                disabled
+            />
+        );
+
+        expect((screen.getByRole("slider") as HTMLInputElement).disabled).toBe(
+            true
+        );
+        expect(
+            (screen.getByTestId("numeric-input") as HTMLInputElement).disabled
+        ).toBe(true);
     });
 });

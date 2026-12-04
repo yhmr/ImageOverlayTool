@@ -9,12 +9,14 @@ interface PerspectiveImageProps {
     image: HTMLImageElement;
     imageSet: ImageSet;
     onSelect?: () => void;
+    isDimensionMode?: boolean;
 }
 
 export const PerspectiveImage = ({
     image,
     imageSet,
     onSelect,
+    isDimensionMode = false,
 }: PerspectiveImageProps) => {
     "use no memo";
 
@@ -25,6 +27,9 @@ export const PerspectiveImage = ({
 
     // クリックハンドラ
     const onImageClick = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+        if (isDimensionMode) {
+            return;
+        }
         if (onSelect) {
             onSelect();
             e.cancelBubble = true; // Stop bubbling to stage
@@ -32,6 +37,10 @@ export const PerspectiveImage = ({
     };
 
     const onImageMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+        // 寸法線描画モード中は画像上から引き始められるようバブリングを止めない
+        if (isDimensionMode) {
+            return;
+        }
         // 左クリックの場合はバブリングを止める（ステージのドラッグなどと干渉しないように）
         if ("button" in e.evt && e.evt.button === 0) {
             e.cancelBubble = true;

@@ -31,11 +31,12 @@ vi.mock("@/renderer/components/ui/label", () => ({
 }));
 
 vi.mock("@/renderer/components/ui/switch", () => ({
-    Switch: ({ id, checked, onCheckedChange }: any) => (
+    Switch: ({ id, checked, disabled, onCheckedChange }: any) => (
         <input
             id={id}
             type="checkbox"
             checked={checked}
+            disabled={disabled}
             onChange={(event) => onCheckedChange(event.target.checked)}
         />
     ),
@@ -160,5 +161,33 @@ describe("FilterControl", () => {
             binarization: { enabled: true, threshold: 128 },
             hsv: { enabled: true, h: 10, s: 20, v: 100 },
         });
+    });
+
+    it("disables trigger button, switches, sliders, and numeric inputs when disabled is true", () => {
+        render(
+            <FilterControl
+                filters={enabledFilters}
+                onFilterChange={vi.fn()}
+                disabled
+            />
+        );
+
+        expect(
+            (screen.getByTestId("settings.filters.trigger") as HTMLButtonElement)
+                .disabled
+        ).toBe(true);
+        for (const checkbox of screen.getAllByRole("checkbox")) {
+            expect((checkbox as HTMLInputElement).disabled).toBe(true);
+        }
+        for (const slider of screen.getAllByRole("slider")) {
+            expect((slider as HTMLInputElement).disabled).toBe(true);
+        }
+        expect(
+            (
+                screen.getByTestId(
+                    "settings.filters.binarization.threshold.input"
+                ) as HTMLInputElement
+            ).disabled
+        ).toBe(true);
     });
 });

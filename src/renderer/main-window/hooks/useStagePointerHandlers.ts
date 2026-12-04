@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useRef } from "react";
+import { RefObject, useCallback, useEffect, useRef } from "react";
 import Konva from "konva";
 import { KonvaEventObject } from "konva/lib/Node";
 import { setKonvaDragButtons } from "../utils/setKonvaDragButtons";
@@ -96,6 +96,20 @@ export const useStagePointerHandlers = ({
         applyPointerPolicy("idle");
         onMouseUpDimension();
     }, [applyPointerPolicy, onMouseUpDimension]);
+
+    useEffect(() => {
+        const handleWindowMouseUp = () => {
+            if (pointerSessionRef.current === "idle") {
+                return;
+            }
+            onMouseUp();
+        };
+
+        window.addEventListener("mouseup", handleWindowMouseUp);
+        return () => {
+            window.removeEventListener("mouseup", handleWindowMouseUp);
+        };
+    }, [onMouseUp]);
 
     return { onDragEnd, onMouseDown, onMouseMove, onMouseUp };
 };

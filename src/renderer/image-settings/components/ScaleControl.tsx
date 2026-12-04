@@ -17,10 +17,11 @@ interface ScaleControlProps {
     /** 拡大/縮小倍率（1 = 等倍） */
     scale: number;
     onChange: (value: number) => void;
+    disabled?: boolean;
 }
 
 export function ScaleControl(props: ScaleControlProps) {
-    const { scale, onChange } = props;
+    const { scale, onChange, disabled = false } = props;
     const { t } = useTranslation();
     const label = t("render.image_settings.scale");
 
@@ -35,6 +36,7 @@ export function ScaleControl(props: ScaleControlProps) {
                 min={SCALE_MIN}
                 max={SCALE_MAX}
                 step={SCALE_SLIDER_STEP}
+                disabled={disabled}
                 onValueChange={(values) => onChange(values[0])}
                 className="min-w-0 flex-grow"
                 data-testid="settings.image-item.scale.slider"
@@ -45,6 +47,7 @@ export function ScaleControl(props: ScaleControlProps) {
                 max={SCALE_PERCENT_MAX}
                 step={1}
                 precision={2}
+                disabled={disabled}
                 aria-label={label}
                 onCommit={(percent) => onChange(fromPercent(percent))}
                 className="w-[62px]"

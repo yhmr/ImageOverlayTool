@@ -49,11 +49,17 @@ const createStageRef = (
 
 const createStageMouseDownEvent = (
     button = 0,
-    targetType = "Stage"
+    targetType = "Stage",
+    targetClassName?: string
 ): KonvaEventObject<MouseEvent | TouchEvent> =>
     ({
         evt: { button } as MouseEvent,
-        target: { getType: () => targetType },
+        target: {
+            getType: () => targetType,
+            ...(targetClassName
+                ? { getClassName: () => targetClassName }
+                : {}),
+        },
     }) as unknown as KonvaEventObject<MouseEvent | TouchEvent>;
 
 const mockIPC = vi.hoisted(() => ({
@@ -296,6 +302,138 @@ describe("useDimensionLineMode", () => {
             result.current.onMouseUp();
         });
 
+        expect(useAppStore.getState().dimensionLines).toHaveLength(0);
+    });
+
+    it("should start drawing a dimension line on top of an Image target", () => {
+        const { result } = renderHook(() =>
+            useDimensionLineMode(createStageRef(createStageStub()))
+        );
+
+        act(() => {
+            result.current.setDimensionModeEnabled(true);
+        });
+
+        mockPoint.mockReturnValue({ x: 100, y: 100 });
+        act(() => {
+            result.current.onMouseDown(
+                createStageMouseDownEvent(0, "Shape", "Image")
+            );
+        });
+
+        mockPoint.mockReturnValue({ x: 220, y: 180 });
+        act(() => {
+            result.current.onMouseMove();
+        });
+
+        act(() => {
+            result.current.onMouseUp();
+        });
+
+        expect(useAppStore.getState().dimensionLines).toHaveLength(1);
+        expect(useAppStore.getState().interactionMode).toBe("dimension_select");
+    });
+
+    it("should clear selected dimension id when clicking an Image target in select mode", () => {
+        const { result } = renderHook(() =>
+            useDimensionLineMode(createStageRef(createStageStub()))
+        );
+        act(() => {
+            useAppStore.getState().setInteractionMode("dimension_select");
+            useAppStore.getState().setSelectedDimensionLineId("line-1");
+        });
+
+        act(() => {
+            result.current.onMouseDown(
+                createStageMouseDownEvent(0, "Shape", "Image")
+            );
+        });
+
+        expect(useAppStore.getState().selectedDimensionLineId).toBeNull();
+    });
+
+    it("should commit draft line when mouseup fires on window outside stage", () => {
+        const { result } = renderHook(() =>
+            useDimensionLineMode(createStageRef(createStageStub()))
+        );
+
+        act(() => {
+            result.current.setDimensionModeEnabled(true);
+        });
+
+        mockPoint.mockReturnValue({ x: 100, y: 100 });
+        act(() => {
+            result.current.onMouseDown(createStageMouseDownEvent());
+        });
+
+        mockPoint.mockReturnValue({ x: 250, y: 100 });
+        act(() => {
+            result.current.onMouseMove();
+        });
+
+        expect(result.current.dimensionLines).toHaveLength(1);
+        expect(useAppStore.getState().dimensionLines).toHaveLength(0);
+
+        act(() => {
+            window.dispatchEvent(new MouseEvent("mouseup"));
+        });
+
+        expect(useAppStore.getState().dimensionLines).toHaveLength(1);
+        expect(result.current.dimensionLines).toHaveLength(1);
+    });
+
+    it("should not duplicate dimension line when stage mouseup bubbles to window", () => {
+        const { result } = renderHook(() =>
+            useDimensionLineMode(createStageRef(createStageStub()))
+        );
+
+        act(() => {
+            result.current.setDimensionModeEnabled(true);
+        });
+
+        mockPoint.mockReturnValue({ x: 100, y: 100 });
+        act(() => {
+            result.current.onMouseDown(createStageMouseDownEvent());
+        });
+
+        mockPoint.mockReturnValue({ x: 250, y: 100 });
+        act(() => {
+            result.current.onMouseMove();
+        });
+
+        act(() => {
+            result.current.onMouseUp();
+            window.dispatchEvent(new MouseEvent("mouseup"));
+        });
+
+        expect(useAppStore.getState().dimensionLines).toHaveLength(1);
+    });
+
+    it("should discard draft line when window loses focus mid-drag", () => {
+        const { result } = renderHook(() =>
+            useDimensionLineMode(createStageRef(createStageStub()))
+        );
+
+        act(() => {
+            result.current.setDimensionModeEnabled(true);
+        });
+
+        mockPoint.mockReturnValue({ x: 100, y: 100 });
+        act(() => {
+            result.current.onMouseDown(createStageMouseDownEvent());
+        });
+
+        mockPoint.mockReturnValue({ x: 250, y: 100 });
+        act(() => {
+            result.current.onMouseMove();
+        });
+        expect(result.current.dimensionLines).toHaveLength(1);
+
+        act(() => {
+            window.dispatchEvent(new Event("blur"));
+        });
+
+        expect(result.current.dimensionLines).toHaveLength(0);
         expect(useAppStore.getState().dimensionLines).toHaveLength(0);
     });
 });

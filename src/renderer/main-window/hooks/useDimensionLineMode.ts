@@ -1,4 +1,11 @@
-import { useCallback, RefObject, useMemo, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    RefObject,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import Konva from "konva";
 import { KonvaEventObject } from "konva/lib/Node";
 import { useAppStore } from "../../store/useAppStore";
@@ -19,6 +26,17 @@ import { useDimensionKeyboard } from "./useDimensionKeyboard";
 import { DIMENSION_LINE_COLOR_DEFAULT } from "../../../shared/constants/dimensionLine";
 import { isDimensionInteractionMode } from "../../../shared/types/InteractionMode";
 
+const isStageOrImageTarget = (target: Konva.Node): boolean => {
+    if (target.getType() === "Stage") {
+        return true;
+    }
+    const className =
+        typeof target.getClassName === "function"
+            ? target.getClassName()
+            : undefined;
+    return className === "Image";
+};
+
 export const useDimensionLineMode = (
     stageRef: RefObject<Konva.Stage | null>
 ) => {
@@ -35,6 +53,7 @@ export const useDimensionLineMode = (
     );
 
     const [draftLine, setDraftLine] = useState<DimensionLine | null>(null);
+    const draftLineRef = useRef<DimensionLine | null>(null);
 
     const isDimensionMode = isDimensionInteractionMode(interactionMode);
     const isDimensionAddMode = interactionMode === "dimension_add";
@@ -59,7 +78,7 @@ export const useDimensionLineMode = (
 
     const onStageMouseDown = useCallback(
         (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-            if (e.target.getType() !== "Stage") return;
+            if (!isStageOrImageTarget(e.target)) return;
             if (!("button" in e.evt) || e.evt.button !== 0) return;
 
             if (isDimensionSelectMode) {
@@ -73,13 +92,15 @@ export const useDimensionLineMode = (
             if (!pos) return;
 
             const id = crypto.randomUUID();
-            setDraftLine({
+            const nextDraftLine: DimensionLine = {
                 id,
                 start: pos,
                 end: pos,
                 color: DIMENSION_LINE_COLOR_DEFAULT,
                 showUnitLabel: true,
-            });
+            };
+            draftLineRef.current = nextDraftLine;
+            setDraftLine(nextDraftLine);
             setSelectedDimensionLineId(null);
         },
         [
@@ -91,35 +112,58 @@ export const useDimensionLineMode = (
     );
 
     const onStageMouseMove = useCallback(() => {
+        const current = draftLineRef.current;
+        if (!current) return;
+
         const pos = getStagePointerPos();
         if (!pos) return;
 
-        setDraftLine((prev) => (prev ? { ...prev, end: pos } : prev));
+        const updated: DimensionLine = { ...current, end: pos };
+        draftLineRef.current = updated;
+        setDraftLine(updated);
     }, [getStagePointerPos]);
 
     const onMouseUp = useCallback(() => {
-        if (!draftLine) return;
+        const currentDraft = draftLineRef.current;
+        if (!currentDraft) return;
+        draftLineRef.current = null;
+        setDraftLine(null);
 
-        const dx = draftLine.end.x - draftLine.start.x;
-        const dy = draftLine.end.y - draftLine.start.y;
+        const dx = currentDraft.end.x - currentDraft.start.x;
+        const dy = currentDraft.end.y - currentDraft.start.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
         if (dist >= MIN_DIMENSION_LINE_DISTANCE) {
-            addDimensionLine(draftLine);
+            addDimensionLine(currentDraft);
             setInteractionMode("dimension_select");
-            setSelectedDimensionLineId(draftLine.id);
+            setSelectedDimensionLineId(currentDraft.id);
         } else {
             setInteractionMode("dimension_add");
             setSelectedDimensionLineId(null);
         }
+    }, [addDimensionLine, setInteractionMode, setSelectedDimensionLineId]);
 
-        setDraftLine(null);
-    }, [
-        draftLine,
-        addDimensionLine,
-        setInteractionMode,
-        setSelectedDimensionLineId,
-    ]);
+    // ウィンドウ外での mouseup / blur でも描画中ドラフトが残留しないようにする
+    const isDrawingDraft = draftLine !== null;
+    useEffect(() => {
+        if (!isDrawingDraft) return;
+
+        const handleWindowMouseUp = () => {
+            onMouseUp();
+        };
+
+        const handleWindowBlur = () => {
+            draftLineRef.current = null;
+            setDraftLine(null);
+        };
+
+        window.addEventListener("mouseup", handleWindowMouseUp);
+        window.addEventListener("blur", handleWindowBlur);
+        return () => {
+            window.removeEventListener("mouseup", handleWindowMouseUp);
+            window.removeEventListener("blur", handleWindowBlur);
+        };
+    }, [isDrawingDraft, onMouseUp]);
 
     const renderedDimensionLines = useMemo(() => {
         if (!draftLine) {

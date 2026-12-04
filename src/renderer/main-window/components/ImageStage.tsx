@@ -141,6 +141,7 @@ export const ImageStage = memo(function ImageStage(props: ImageStageProps) {
                                 imageSet={imageSet}
                                 onInitImage={onInitImage(imageSet, index)}
                                 onSelect={createImageSelectHandler(imageSet.id)}
+                                isDimensionMode={isDimensionMode}
                             />
                         );
                     })}

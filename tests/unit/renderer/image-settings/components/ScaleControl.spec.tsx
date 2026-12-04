@@ -13,26 +13,28 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/renderer/components/ui/slider", () => ({
-    Slider: ({ min, max, step, value, onValueChange }: any) => (
+    Slider: ({ min, max, step, value, disabled, onValueChange }: any) => (
         <input
             type="range"
             min={min}
             max={max}
             step={step}
             value={value?.[0] ?? 1}
+            disabled={disabled}
             onChange={(event) => onValueChange([Number(event.target.value)])}
         />
     ),
 }));
 
 vi.mock("@/renderer/components/ui/numeric-input", () => ({
-    NumericInput: ({ value, min, max, onCommit }: any) => (
+    NumericInput: ({ value, min, max, disabled, onCommit }: any) => (
         <input
             type="text"
             data-testid="numeric-input"
             data-min={min}
             data-max={max}
             value={value}
+            disabled={disabled}
             onChange={(event) => onCommit(Number(event.target.value))}
         />
     ),
@@ -60,5 +62,16 @@ describe("ScaleControl", () => {
         fireEvent.change(input, { target: { value: "250" } });
 
         expect(onChange).toHaveBeenCalledWith(2.5);
+    });
+
+    it("disables slider and numeric input when disabled is true", () => {
+        render(<ScaleControl scale={1} onChange={vi.fn()} disabled />);
+
+        expect((screen.getByRole("slider") as HTMLInputElement).disabled).toBe(
+            true
+        );
+        expect(
+            (screen.getByTestId("numeric-input") as HTMLInputElement).disabled
+        ).toBe(true);
     });
 });

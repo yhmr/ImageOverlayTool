@@ -66,4 +66,43 @@ describe("ColorPicker preset editing", () => {
             screen.queryByTestId("main.color-picker.action.update-preset")
         ).toBeNull();
     });
+
+    it("shows add preset button even when presets is empty", () => {
+        const onAddPreset = vi.fn();
+
+        render(
+            <ColorPicker
+                isOpen
+                onOpenChange={vi.fn()}
+                color="#123456FF"
+                onColorChange={vi.fn()}
+                onColorChangeComplete={vi.fn()}
+                presets={[]}
+                onAddPreset={onAddPreset}
+            />
+        );
+
+        const addButton = screen.getByTestId(
+            "main.color-picker.action.add-preset"
+        );
+        fireEvent.click(addButton);
+        expect(onAddPreset).toHaveBeenCalledWith("#123456FF");
+    });
+
+    it("does not show add preset button when presets is empty and onAddPreset is omitted", () => {
+        render(
+            <ColorPicker
+                isOpen
+                onOpenChange={vi.fn()}
+                color="#123456FF"
+                onColorChange={vi.fn()}
+                onColorChangeComplete={vi.fn()}
+                presets={[]}
+            />
+        );
+
+        expect(
+            screen.queryByTestId("main.color-picker.action.add-preset")
+        ).toBeNull();
+    });
 });
