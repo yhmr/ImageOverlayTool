@@ -10,9 +10,10 @@ interface DrawImageProps {
     imageSet: ImageSet;
     onInitImage: (image: HTMLImageElement) => void;
     onSelect: () => void;
+    isDimensionMode?: boolean;
 }
 export const DrawImage = (props: DrawImageProps) => {
-    const { imageSet, onInitImage, onSelect } = props;
+    const { imageSet, onInitImage, onSelect, isDimensionMode = false } = props;
 
     // 画像
     const [image] = useImage(imageSet.path);
@@ -37,6 +38,7 @@ export const DrawImage = (props: DrawImageProps) => {
                     image={image}
                     imageSet={imageSet}
                     onSelect={onSelect}
+                    isDimensionMode={isDimensionMode}
                 />
             )}
         </>

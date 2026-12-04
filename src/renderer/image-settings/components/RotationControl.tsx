@@ -13,10 +13,11 @@ interface RotationControlProps {
     /** 回転角度（度） */
     rotation: number;
     onRotationChange: (value: number) => void;
+    disabled?: boolean;
 }
 
 export function RotationControl(props: RotationControlProps) {
-    const { rotation, onRotationChange } = props;
+    const { rotation, onRotationChange, disabled = false } = props;
     const { t } = useTranslation();
     const label = t("render.image_settings.rotation");
 
@@ -31,6 +32,7 @@ export function RotationControl(props: RotationControlProps) {
                 min={ROTATION_MIN}
                 max={ROTATION_MAX}
                 step={ROTATION_SLIDER_STEP}
+                disabled={disabled}
                 onValueChange={(values) => onRotationChange(values[0])}
                 className="min-w-0 flex-grow"
                 data-testid="settings.image-item.rotation.slider"
@@ -41,6 +43,7 @@ export function RotationControl(props: RotationControlProps) {
                 max={ROTATION_MAX}
                 step={1}
                 precision={1}
+                disabled={disabled}
                 aria-label={label}
                 onCommit={onRotationChange}
                 className="w-[62px]"

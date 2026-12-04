@@ -125,6 +125,8 @@ export const useImageListItemActions = ({
     };
 
     const changeTransparency = (value: number) => {
+        if (imageSet.locked) return;
+
         const nextTransparency = clampToRange(
             value,
             TRANSPARENCY_MIN,
@@ -136,6 +138,7 @@ export const useImageListItemActions = ({
     };
 
     const changeRotation = (value: number) => {
+        if (imageSet.locked) return;
         if (!imageSet.currentAnchorPos) return;
 
         const nextRotation = clampToRange(value, ROTATION_MIN, ROTATION_MAX);
@@ -145,6 +148,8 @@ export const useImageListItemActions = ({
     };
 
     const changeScale = (value: number) => {
+        if (imageSet.locked) return;
+
         const nextScale = clampToRange(value, SCALE_MIN, SCALE_MAX);
         if (nextScale === null) return;
 
@@ -167,6 +172,8 @@ export const useImageListItemActions = ({
     };
 
     const resetTransformation = () => {
+        if (imageSet.locked) return;
+
         const nextImageSet = resetImageSetTransformation(imageSet);
         if (!nextImageSet) return;
 
@@ -174,6 +181,8 @@ export const useImageListItemActions = ({
     };
 
     const changeFilters = (nextFilters: ImageSet["filters"]) => {
+        if (imageSet.locked) return;
+
         patchImageSet({ filters: nextFilters });
     };
 
