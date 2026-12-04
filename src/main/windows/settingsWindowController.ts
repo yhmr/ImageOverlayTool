@@ -1,5 +1,5 @@
 import path from "path";
-import { BrowserWindow } from "electron";
+import { BrowserWindow, screen } from "electron";
 import { is, platform } from "@electron-toolkit/utils";
 import { IWindowRepository } from "../repositories/WindowRepository";
 import log from "../logger";
@@ -7,6 +7,7 @@ import {
     MIN_DIMENSION_SETTINGS_WINDOW_SIZE,
     MIN_IMAGE_SETTINGS_WINDOW_SIZE,
 } from "../../shared/types/AppConfig";
+import { resolveVisibleWindowPosition } from "../utils/resolveVisibleWindowPosition";
 
 interface SettingsWindowControllerOptions {
     windowRepository: IWindowRepository;
@@ -33,6 +34,7 @@ export class SettingsWindowController {
             !this.imageSettingsWindow.isDestroyed()
         ) {
             log.debug("Image settings window already exists, focusing");
+            this.ensureWindowVisibleOnScreen(this.imageSettingsWindow);
             this.imageSettingsWindow.focus();
             return this.imageSettingsWindow;
         }
@@ -110,6 +112,7 @@ export class SettingsWindowController {
             !this.dimensionSettingsWindow.isDestroyed()
         ) {
             log.debug("Dimension settings window already exists, focusing");
+            this.ensureWindowVisibleOnScreen(this.dimensionSettingsWindow);
             this.dimensionSettingsWindow.focus();
             return this.dimensionSettingsWindow;
         }
@@ -206,6 +209,7 @@ export class SettingsWindowController {
         }
 
         log.debug("Showing image settings window");
+        this.ensureWindowVisibleOnScreen(this.imageSettingsWindow);
         this.imageSettingsWindow.show();
         this.imageSettingsWindow.focus();
         return true;
@@ -236,9 +240,31 @@ export class SettingsWindowController {
         }
 
         log.debug("Showing dimension settings window");
+        this.ensureWindowVisibleOnScreen(this.dimensionSettingsWindow);
         this.dimensionSettingsWindow.show();
         this.dimensionSettingsWindow.focus();
         return true;
+    }
+
+    /**
+     * 再表示・フォーカス時にウィンドウがいずれかのディスプレイ workArea 内に収まるよう補正する
+     */
+    private ensureWindowVisibleOnScreen(window: BrowserWindow): void {
+        const [x, y] = window.getPosition();
+        const [width, height] = window.getSize();
+        const adjusted = resolveVisibleWindowPosition(
+            { x, y },
+            { width, height },
+            screen.getAllDisplays().map((display) => display.workArea),
+            screen.getPrimaryDisplay().workArea
+        );
+
+        if (adjusted.x !== x || adjusted.y !== y) {
+            log.debug(
+                `Repositioning off-screen settings window from (${x}, ${y}) to (${adjusted.x}, ${adjusted.y})`
+            );
+            window.setPosition(adjusted.x, adjusted.y);
+        }
     }
 
     /**
