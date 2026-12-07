@@ -390,6 +390,32 @@ describe("Main integration: project IPC dialog branches", () => {
         const savedRaw = await fs.readFile(savePath, "utf8");
         expect(JSON.parse(savedRaw)).toEqual(project);
     });
+
+    it("rejects project:save when target is a symlink to a non-.iot file or a directory", async () => {
+        const targetTxt = path.join(tempRootDir, "outside.txt");
+        await fs.writeFile(targetTxt, "keep-me", "utf8");
+
+        const symlinkIot = path.join(tempRootDir, "evil.iot");
+        await fs.symlink(targetTxt, symlinkIot);
+
+        await expect(
+            invokeIpcHandler("project:save", {}, {
+                filePath: symlinkIot,
+                project: createProject("C:/images/sample.png"),
+            })
+        ).rejects.toThrow("Invalid filePath for project:save");
+        await expect(fs.readFile(targetTxt, "utf8")).resolves.toBe("keep-me");
+
+        const dirIot = path.join(tempRootDir, "dir.iot");
+        await fs.mkdir(dirIot, { recursive: true });
+
+        await expect(
+            invokeIpcHandler("project:save", {}, {
+                filePath: dirIot,
+                project: createProject("C:/images/sample.png"),
+            })
+        ).rejects.toThrow("Invalid filePath for project:save");
+    });
 });
 
 

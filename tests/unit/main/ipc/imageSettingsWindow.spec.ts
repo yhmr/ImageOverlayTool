@@ -101,7 +101,10 @@ describe("imageSettingsWindow IPC handlers", () => {
         mockDeleteClipboardCacheFileIfManaged.mockReset();
         mockIsManagedClipboardCachePath.mockReturnValue(true);
         registerImageSettingsWindowHandlers(windowManagerMock);
-        vi.mocked(fs.access).mockResolvedValue(undefined);
+        vi.mocked(fs.realpath).mockImplementation(async (targetPath) =>
+            String(targetPath)
+        );
+        vi.mocked(fs.stat).mockResolvedValue({ isFile: () => true } as never);
         vi.mocked(nativeImage.createFromPath).mockReturnValue(
             asNativeImage({
                 isEmpty: () => false,
@@ -236,8 +239,8 @@ describe("imageSettingsWindow IPC handlers", () => {
         });
     });
 
-    it("returns not exists when file access fails", async () => {
-        vi.mocked(fs.access).mockRejectedValueOnce(new Error("not found"));
+    it("returns not exists when file realpath fails", async () => {
+        vi.mocked(fs.realpath).mockRejectedValueOnce(new Error("not found"));
 
         const result = await invokeIpcHandler(
             IPC_CHANNELS.imageSettingsWindow.getImageInfo,
@@ -255,7 +258,7 @@ describe("imageSettingsWindow IPC handlers", () => {
             "not-a-valid-path"
         );
 
-        expect(fs.access).not.toHaveBeenCalled();
+        expect(fs.realpath).not.toHaveBeenCalled();
         expect(result).toEqual({ exists: false });
     });
 
@@ -266,7 +269,53 @@ describe("imageSettingsWindow IPC handlers", () => {
             null as unknown as string
         );
 
-        expect(fs.access).not.toHaveBeenCalled();
+        expect(fs.realpath).not.toHaveBeenCalled();
+        expect(result).toEqual({ exists: false });
+    });
+
+    it.each([
+        { name: "non-image file", input: "/etc/passwd" },
+        { name: "disallowed extension", input: "C:/tmp/secret.txt" },
+        { name: "path traversal", input: "C:/tmp/../secret.png" },
+        { name: "null byte", input: "C:/tmp/a.png\0.png" },
+    ])("rejects unsafe getImageInfo path without touching fs: $name", async ({ input }) => {
+        const result = await invokeIpcHandler(
+            IPC_CHANNELS.imageSettingsWindow.getImageInfo,
+            {},
+            input
+        );
+
+        expect(fs.realpath).not.toHaveBeenCalled();
+        expect(nativeImage.createFromPath).not.toHaveBeenCalled();
+        expect(result).toEqual({ exists: false });
+    });
+
+    it("returns not exists when symlink resolves to a non-image file", async () => {
+        vi.mocked(fs.realpath).mockResolvedValueOnce("C:/Windows/win.ini");
+
+        const result = await invokeIpcHandler(
+            IPC_CHANNELS.imageSettingsWindow.getImageInfo,
+            {},
+            "C:/tmp/fake.png"
+        );
+
+        expect(fs.stat).not.toHaveBeenCalled();
+        expect(nativeImage.createFromPath).not.toHaveBeenCalled();
+        expect(result).toEqual({ exists: false });
+    });
+
+    it("returns not exists when target path is a directory", async () => {
+        vi.mocked(fs.stat).mockResolvedValueOnce({
+            isFile: () => false,
+        } as never);
+
+        const result = await invokeIpcHandler(
+            IPC_CHANNELS.imageSettingsWindow.getImageInfo,
+            {},
+            "C:/tmp/folder.png"
+        );
+
+        expect(nativeImage.createFromPath).not.toHaveBeenCalled();
         expect(result).toEqual({ exists: false });
     });
 

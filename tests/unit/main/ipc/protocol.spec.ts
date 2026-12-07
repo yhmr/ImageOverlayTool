@@ -65,6 +65,9 @@ describe("protocol handlers", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         fetchMock.mockResolvedValue(new Response("ok", { status: 200 }));
+        vi.mocked(fs.realpath).mockImplementation(async (targetPath) =>
+            String(targetPath)
+        );
         vi.mocked(fs.stat).mockResolvedValue({ isFile: () => true } as never);
     });
     afterEach(() => {
@@ -256,5 +259,93 @@ describe("protocol handlers", () => {
 
         expect(response.status).toBe(200);
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("setupProtocolHandler should reject symlinks resolving to disallowed extensions", async () => {
+        setProcessPlatform("linux");
+        vi.mocked(fs.realpath).mockResolvedValue("/etc/passwd");
+        const handler = getHandler();
+
+        const response = await handler({
+            method: "GET",
+            url: "local-file:///tmp/link.png",
+        });
+
+        expect(response.status).toBe(403);
+        expect(fs.stat).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("setupProtocolHandler should apply strict security headers to SVG responses", async () => {
+        setProcessPlatform("linux");
+        fetchMock.mockResolvedValue(
+            new Response("<svg xmlns=\"http://www.w3.org/2000/svg\"/>", {
+                status: 200,
+                headers: { "Content-Type": "text/html" },
+            })
+        );
+        const handler = getHandler();
+
+        const response = await handler({
+            method: "GET",
+            url: "local-file:///tmp/diagram.svg",
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
+        expect(response.headers.get("Content-Security-Policy")).toBe(
+            "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+        );
+        expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+        await expect(response.text()).resolves.toContain("<svg");
+    });
+
+    it("setupProtocolHandler should apply SVG security headers when a non-SVG symlink resolves to an SVG file", async () => {
+        setProcessPlatform("linux");
+        vi.mocked(fs.realpath).mockResolvedValue("/tmp/real.svg");
+        fetchMock.mockResolvedValue(new Response("<svg/>", { status: 200 }));
+        const handler = getHandler();
+
+        const response = await handler({
+            method: "GET",
+            url: "local-file:///tmp/alias.png",
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
+        expect(response.headers.get("Content-Security-Policy")).toContain(
+            "sandbox"
+        );
+        expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    });
+
+    it("setupProtocolHandler should resolve percent-encoded #, ?, % characters in local-file URLs", async () => {
+        setProcessPlatform("linux");
+        const handler = getHandler();
+
+        const response = await handler({
+            method: "GET",
+            url: "local-file:///tmp/my%20%231%20photo%3Fv%3D2%20(50%25).png",
+        });
+
+        expect(response.status).toBe(200);
+        expect(fs.realpath).toHaveBeenCalledWith(
+            "/tmp/my #1 photo?v=2 (50%).png"
+        );
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("setupProtocolHandler should reject local-file URLs containing null bytes", async () => {
+        setProcessPlatform("linux");
+        const handler = getHandler();
+
+        const response = await handler({
+            method: "GET",
+            url: "local-file:///tmp/a%00.png",
+        });
+
+        expect(response.status).toBe(400);
+        expect(fs.realpath).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

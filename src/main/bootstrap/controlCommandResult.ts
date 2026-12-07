@@ -15,6 +15,7 @@ import {
 const CONTROL_RESULT_FILE_PREFIX = "iot-control-result-";
 const CONTROL_RESULT_DEFAULT_TIMEOUT_MS = 15000;
 const CONTROL_RESULT_POLL_MS = 50;
+const SAFE_REQUEST_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
 
 export interface ControlCommandResultRequest {
     requestId: string;
@@ -54,6 +55,17 @@ const sleep = async (ms: number): Promise<void> => {
     });
 };
 
+const isValidRequestId = (requestId: string): boolean =>
+    SAFE_REQUEST_ID_PATTERN.test(requestId) && !requestId.includes("..");
+
+const getExpectedResultFilePath = (requestId: string): string =>
+    path.resolve(os.tmpdir(), `${CONTROL_RESULT_FILE_PREFIX}${requestId}.json`);
+
+const isSameResolvedPath = (left: string, right: string): boolean =>
+    process.platform === "win32"
+        ? left.toLowerCase() === right.toLowerCase()
+        : left === right;
+
 const validateRequest = (
     candidate: unknown
 ): ControlCommandResultRequest | null => {
@@ -66,16 +78,29 @@ const validateRequest = (
         resultFilePath?: unknown;
     };
 
-    if (!isNonEmptyString(value.requestId)) {
+    if (
+        !isNonEmptyString(value.requestId) ||
+        !isValidRequestId(value.requestId)
+    ) {
         return null;
     }
-    if (!isNonEmptyString(value.resultFilePath)) {
+    if (
+        !isNonEmptyString(value.resultFilePath) ||
+        value.resultFilePath.includes("\0") ||
+        !path.isAbsolute(value.resultFilePath)
+    ) {
+        return null;
+    }
+
+    const expectedPath = getExpectedResultFilePath(value.requestId);
+    const resolvedPath = path.resolve(value.resultFilePath);
+    if (!isSameResolvedPath(resolvedPath, expectedPath)) {
         return null;
     }
 
     return {
         requestId: value.requestId,
-        resultFilePath: value.resultFilePath,
+        resultFilePath: expectedPath,
     };
 };
 
@@ -83,12 +108,37 @@ const writeResultFile = async (
     request: ControlCommandResultRequest,
     payload: ControlCommandResultFilePayload
 ): Promise<void> => {
-    await fs.promises.mkdir(path.dirname(request.resultFilePath), {
+    const validated = validateRequest(request);
+    if (!validated) {
+        throw new Error("Invalid control command result request path.");
+    }
+
+    let existingStat: fs.Stats | null = null;
+    try {
+        existingStat = await fs.promises.lstat(validated.resultFilePath);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
+            throw error;
+        }
+    }
+
+    if (
+        existingStat &&
+        (existingStat.isSymbolicLink() || !existingStat.isFile())
+    ) {
+        throw new Error("Invalid control command result target file.");
+    }
+
+    await fs.promises.mkdir(path.dirname(validated.resultFilePath), {
         recursive: true,
     });
-    const tempFilePath = `${request.resultFilePath}.tmp`;
-    await fs.promises.writeFile(tempFilePath, JSON.stringify(payload), "utf8");
-    await fs.promises.rename(tempFilePath, request.resultFilePath);
+    const tempFilePath = `${validated.resultFilePath}.tmp`;
+    await fs.promises.writeFile(tempFilePath, JSON.stringify(payload), {
+        encoding: "utf8",
+        flag: "wx",
+        mode: 0o600,
+    });
+    await fs.promises.rename(tempFilePath, validated.resultFilePath);
 };
 
 const parseResultFilePayload = (
@@ -194,16 +244,21 @@ export const awaitControlCommandResult = async (
     request: ControlCommandResultRequest,
     timeoutMs?: number
 ): Promise<ControlCommandResultFilePayload> => {
+    const validated = validateRequest(request);
+    if (!validated) {
+        throw new Error("Invalid control command result request path.");
+    }
+
     const effectiveTimeout = timeoutMs ?? CONTROL_RESULT_DEFAULT_TIMEOUT_MS;
     const deadline = Date.now() + effectiveTimeout;
 
     while (Date.now() < deadline) {
-        if (fs.existsSync(request.resultFilePath)) {
+        if (fs.existsSync(validated.resultFilePath)) {
             const raw = await fs.promises.readFile(
-                request.resultFilePath,
+                validated.resultFilePath,
                 "utf8"
             );
-            await fs.promises.unlink(request.resultFilePath).catch(() => {
+            await fs.promises.unlink(validated.resultFilePath).catch(() => {
                 // noop
             });
             return parseResultFilePayload(raw);

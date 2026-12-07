@@ -1,10 +1,12 @@
 import path from "path";
-import { BrowserWindow, dialog, shell } from "electron";
+import { pathToFileURL } from "url";
+import { BrowserWindow, dialog } from "electron";
 import { is, platform } from "@electron-toolkit/utils";
 import { IWindowRepository } from "../repositories/WindowRepository";
 import log from "../logger";
 import { tUnsavedChanges } from "../../i18n/mainI18n";
 import { SplashLifecycle } from "./splashLifecycle";
+import { attachWindowNavigationGuards } from "./windowNavigationGuard";
 
 interface MainWindowLifecycleOptions {
     windowRepository: IWindowRepository;
@@ -51,16 +53,20 @@ export class MainWindowLifecycle {
             },
         });
 
-        this.mainWindow.webContents.setWindowOpenHandler((details) => {
-            if (
-                details.url.startsWith("https:") ||
-                details.url.startsWith("http:")
-            ) {
-                // 外部リンクはOS既定ブラウザで開く
-                shell.openExternal(details.url);
-                return { action: "deny" };
-            }
-            return { action: "allow" };
+        const devRendererUrl =
+            is.dev && process.env["ELECTRON_RENDERER_URL"]
+                ? `${process.env["ELECTRON_RENDERER_URL"]}/main-window/`
+                : null;
+        const rendererFilePath = path.join(
+            __dirname,
+            "../renderer/main-window/index.html"
+        );
+        const allowedUrl =
+            devRendererUrl ?? pathToFileURL(rendererFilePath).toString();
+
+        attachWindowNavigationGuards(this.mainWindow, {
+            allowedUrl,
+            allowExternalHttpOpen: true,
         });
 
         this.mainWindow.on("ready-to-show", () => {
@@ -140,14 +146,10 @@ export class MainWindowLifecycle {
             this.mainWindow = null;
         });
 
-        if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-            this.mainWindow.loadURL(
-                process.env["ELECTRON_RENDERER_URL"] + "/main-window/"
-            );
+        if (devRendererUrl) {
+            this.mainWindow.loadURL(devRendererUrl);
         } else {
-            this.mainWindow.loadFile(
-                path.join(__dirname, "../renderer/main-window/index.html")
-            );
+            this.mainWindow.loadFile(rendererFilePath);
         }
 
         log.info("Main window created");

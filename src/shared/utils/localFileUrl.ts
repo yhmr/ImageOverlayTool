@@ -8,10 +8,30 @@ const LOCAL_FILE_PREFIX = "local-file://";
 
 /**
  * ファイルパスを local-file:// URL に変換する。
- * バックスラッシュをスラッシュに置換する。
+ * バックスラッシュをスラッシュに置換し、各パスセグメントをパーセントエンコードする。
  */
-export const toLocalFileUrl = (filePath: string): string =>
-    `${LOCAL_FILE_PREFIX}${filePath.replace(/\\/g, "/")}`;
+export const toLocalFileUrl = (filePath: string): string => {
+    if (!filePath) {
+        return LOCAL_FILE_PREFIX;
+    }
+
+    const normalized = filePath.replace(/\\/g, "/");
+    const segments = normalized.split("/");
+    const encodedPath = segments
+        .map((segment, index) => {
+            // Windows のドライブレター（例: "C:" または "/C:"）のコロンは維持する
+            const isWindowsDriveSegment =
+                (index === 0 || (index === 1 && segments[0] === "")) &&
+                /^[a-zA-Z]:$/.test(segment);
+            if (isWindowsDriveSegment) {
+                return segment;
+            }
+            return encodeURIComponent(segment);
+        })
+        .join("/");
+
+    return `${LOCAL_FILE_PREFIX}${encodedPath}`;
+};
 
 /**
  * local-file:// URL をファイルパスに変換する。
@@ -30,6 +50,9 @@ export const fromLocalFileUrl = (value: string): string | null => {
     try {
         const url = new URL(value);
         let resolvedPath = decodeURIComponent(`${url.host}${url.pathname}`);
+        if (resolvedPath.includes("\0")) {
+            return null;
+        }
         // /C:/path → C:/path
         if (/^\/[a-zA-Z]:\//.test(resolvedPath)) {
             resolvedPath = resolvedPath.slice(1);

@@ -3,7 +3,10 @@ import fs from "fs/promises";
 import path from "path";
 
 import { ProjectService } from "@/main/services/ProjectService";
-import { deleteClipboardCacheFileIfManaged } from "@/main/services/clipboardCacheService";
+import {
+    deleteClipboardCacheFileIfManaged,
+    isManagedClipboardCachePath,
+} from "@/main/services/clipboardCacheService";
 
 const { logWarnMock } = vi.hoisted(() => ({
     logWarnMock: vi.fn(),
@@ -22,6 +25,7 @@ vi.mock("@/main/logger", () => ({
 
 vi.mock("@/main/services/clipboardCacheService", () => ({
     deleteClipboardCacheFileIfManaged: vi.fn(),
+    isManagedClipboardCachePath: vi.fn(),
 }));
 
 describe("ProjectService", () => {
@@ -30,6 +34,7 @@ describe("ProjectService", () => {
     beforeEach(() => {
         service = new ProjectService();
         vi.clearAllMocks();
+        vi.mocked(isManagedClipboardCachePath).mockReturnValue(true);
     });
 
     describe("resolveAvailablePath", () => {
@@ -137,6 +142,27 @@ describe("ProjectService", () => {
             expect(fs.copyFile).toHaveBeenCalledTimes(1);
             expect(fs.copyFile).toHaveBeenCalledWith(cachePath, destPath);
             expect(result).toEqual({ [cachePath]: destPath });
+        });
+
+        it("should ignore unmanaged cache paths without reading or copying them", async () => {
+            const projectPath = "/project/test.iot";
+            const unmanagedPath = "/etc/passwd";
+            vi.mocked(isManagedClipboardCachePath).mockReturnValue(false);
+
+            const result = await service.materializeCacheImages(projectPath, [
+                unmanagedPath,
+            ]);
+
+            expect(isManagedClipboardCachePath).toHaveBeenCalledWith(
+                unmanagedPath
+            );
+            expect(fs.access).not.toHaveBeenCalled();
+            expect(fs.copyFile).not.toHaveBeenCalled();
+            expect(result).toEqual({});
+            expect(logWarnMock).toHaveBeenCalledWith(
+                "[ProjectService] materializeCacheImages ignored unmanaged cache path",
+                unmanagedPath
+            );
         });
     });
 

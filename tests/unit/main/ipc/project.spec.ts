@@ -113,7 +113,7 @@ describe("IPC Project Handlers", () => {
 
             await expect(
                 invokeIpcHandler("project:save", {}, {
-                    filePath: "test.iot",
+                    filePath: "/path/to/test.iot",
                     project: {},
                 })
             ).rejects.toThrow("Save failed");
@@ -123,11 +123,29 @@ describe("IPC Project Handlers", () => {
         it("should reject invalid payload for cache delete paths", async () => {
             await expect(
                 invokeIpcHandler("project:save", {}, {
-                    filePath: "test.iot",
+                    filePath: "/path/to/test.iot",
                     project: {},
                     cacheImagePathsToDelete: "not-an-array",
                 })
             ).rejects.toThrow("Invalid payload for project:save");
+        });
+
+        it.each([
+            { name: "relative path", filePath: "test.iot" },
+            { name: "non-.iot extension", filePath: "/path/to/project.txt" },
+            { name: "path traversal", filePath: "/path/../evil.iot" },
+            { name: "null byte", filePath: "/path/to/project.iot\0.png" },
+        ])("should reject unsafe filePath: $name", async ({ filePath }) => {
+            const saveSpy = vi.spyOn(mockRepo, "saveProject");
+
+            await expect(
+                invokeIpcHandler("project:save", {}, {
+                    filePath,
+                    project: createProject(),
+                })
+            ).rejects.toThrow("Invalid filePath for project:save");
+
+            expect(saveSpy).not.toHaveBeenCalled();
         });
     });
 
@@ -356,6 +374,25 @@ describe("IPC Project Handlers", () => {
                 invokeIpcHandler("project:materializeCacheImages", {}, {})
             ).rejects.toThrow("Invalid payload for project:materializeCacheImages");
         });
+
+        it.each([
+            { name: "relative project path", projectFilePath: "test.iot" },
+            { name: "non-.iot project path", projectFilePath: "/project/test.txt" },
+            { name: "path traversal", projectFilePath: "/project/../test.iot" },
+        ])(
+            "should reject unsafe projectFilePath: $name",
+            async ({ projectFilePath }) => {
+                await expect(
+                    invokeIpcHandler("project:materializeCacheImages", {}, {
+                        projectFilePath,
+                        cacheImagePaths: ["/cache/a.png"],
+                    })
+                ).rejects.toThrow(
+                    "Invalid payload for project:materializeCacheImages"
+                );
+                expect(mockMaterializeCacheImages).not.toHaveBeenCalled();
+            }
+        );
 
         it("should propagate errors from ProjectService", async () => {
             mockMaterializeCacheImages.mockRejectedValue(

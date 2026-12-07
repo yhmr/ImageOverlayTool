@@ -98,4 +98,94 @@ describe("controlCommandResult", () => {
         stdoutSpy.mockRestore();
         stderrSpy.mockRestore();
     });
+
+    it("rejects spoofed or out-of-tmpdir result paths in resolveControlCommandResultRequest", () => {
+        const requestId = "12345678-1234-4123-8123-1234567890ab";
+
+        expect(
+            resolveControlCommandResultRequest({
+                controlResult: {
+                    requestId,
+                    resultFilePath: path.resolve("/etc/passwd"),
+                },
+            })
+        ).toBeNull();
+
+        expect(
+            resolveControlCommandResultRequest({
+                controlResult: {
+                    requestId,
+                    resultFilePath: path.join(
+                        os.tmpdir(),
+                        "..",
+                        `iot-control-result-${requestId}.json`
+                    ),
+                },
+            })
+        ).toBeNull();
+
+        expect(
+            resolveControlCommandResultRequest({
+                controlResult: {
+                    requestId,
+                    resultFilePath: path.join(os.tmpdir(), "arbitrary.json"),
+                },
+            })
+        ).toBeNull();
+
+        expect(
+            resolveControlCommandResultRequest({
+                controlResult: {
+                    requestId: "../evil",
+                    resultFilePath: path.join(
+                        os.tmpdir(),
+                        "iot-control-result-../evil.json"
+                    ),
+                },
+            })
+        ).toBeNull();
+
+        expect(
+            resolveControlCommandResultRequest({
+                controlResult: {
+                    requestId,
+                    resultFilePath: `iot-control-result-${requestId}.json`,
+                },
+            })
+        ).toBeNull();
+    });
+
+    it("rejects writing or awaiting with an invalid resultFilePath", async () => {
+        const spoofedRequest = {
+            requestId: "12345678-1234-4123-8123-1234567890ab",
+            resultFilePath: path.join(os.tmpdir(), "not-allowed.json"),
+        };
+
+        await expect(
+            writeControlCommandSuccessResult(spoofedRequest)
+        ).rejects.toThrow("Invalid control command result request path.");
+
+        await expect(
+            awaitControlCommandResult(spoofedRequest, 50)
+        ).rejects.toThrow("Invalid control command result request path.");
+    });
+
+    it("rejects writing when target result path is a symlink", async () => {
+        const request = createControlCommandResultRequest();
+        const decoyTarget = path.join(
+            os.tmpdir(),
+            `iot-control-decoy-${request.requestId}.txt`
+        );
+        cleanupPaths.add(request.resultFilePath);
+        cleanupPaths.add(`${request.resultFilePath}.tmp`);
+        cleanupPaths.add(decoyTarget);
+
+        fs.writeFileSync(decoyTarget, "original", "utf8");
+        fs.symlinkSync(decoyTarget, request.resultFilePath);
+
+        await expect(writeControlCommandSuccessResult(request)).rejects.toThrow(
+            "Invalid control command result target file."
+        );
+        expect(fs.readFileSync(decoyTarget, "utf8")).toBe("original");
+    });
 });

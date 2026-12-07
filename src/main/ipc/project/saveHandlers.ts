@@ -6,6 +6,7 @@ import {
     type SaveProjectPayload,
 } from "../../../shared/ipc/contracts/project";
 import log from "../../logger";
+import { validateProjectSaveTargetPath } from "./pathValidation";
 import type { ProjectHandlerContext } from "./types";
 
 const saveDialogOptions = {
@@ -100,13 +101,20 @@ export const registerProjectSaveHandlers = (
                     throw new Error("Invalid payload for project:save");
                 }
 
-                await context.repository.saveProject(filePath, project);
+                const validatedFilePath = await validateProjectSaveTargetPath(
+                    filePath
+                );
+
+                await context.repository.saveProject(
+                    validatedFilePath,
+                    project
+                );
                 if (cacheImagePathsToDelete && cacheImagePathsToDelete.length) {
                     await context.projectService.deleteManagedClipboardCacheFiles(
                         cacheImagePathsToDelete
                     );
                 }
-                log.info(`[IPC] project:save completed: ${filePath}`);
+                log.info(`[IPC] project:save completed: ${validatedFilePath}`);
                 return true;
             } catch (error) {
                 log.error(`[IPC] project:save failed for ${filePath}:`, error);

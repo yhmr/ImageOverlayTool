@@ -61,8 +61,9 @@ describe("Main integration: project cache lifecycle", () => {
         const repository = new ProjectRepository();
         const service = new ProjectService();
 
-        const sourceDirA = path.join(tempRootDir, "cache-a");
-        const sourceDirB = path.join(tempRootDir, "cache-b");
+        const managedCacheDir = path.join(userDataDir, "clipboard-cache");
+        const sourceDirA = path.join(managedCacheDir, "cache-a");
+        const sourceDirB = path.join(managedCacheDir, "cache-b");
         await fs.mkdir(sourceDirA, { recursive: true });
         await fs.mkdir(sourceDirB, { recursive: true });
 
@@ -139,5 +140,42 @@ describe("Main integration: project cache lifecycle", () => {
         await expect(fs.readFile(unmanagedPath, "utf8")).resolves.toBe(
             "unmanaged"
         );
+    });
+
+    it("ignores unmanaged paths during materializeCacheImages", async () => {
+        const service = new ProjectService();
+
+        const managedDir = path.join(userDataDir, "clipboard-cache");
+        const unmanagedDir = path.join(tempRootDir, "external-secret");
+        await fs.mkdir(managedDir, { recursive: true });
+        await fs.mkdir(unmanagedDir, { recursive: true });
+
+        const managedPath = path.join(managedDir, "managed.png");
+        const unmanagedPath = path.join(unmanagedDir, "secret.png");
+        await fs.writeFile(managedPath, "managed-bytes");
+        await fs.writeFile(unmanagedPath, "secret-bytes");
+
+        const projectFilePath = path.join(tempRootDir, "project", "sample.iot");
+        await fs.mkdir(path.dirname(projectFilePath), { recursive: true });
+
+        const replacements = await service.materializeCacheImages(
+            projectFilePath,
+            [managedPath, unmanagedPath]
+        );
+
+        const expectedManagedDest = path.join(
+            tempRootDir,
+            "project",
+            "assets",
+            "managed.png"
+        );
+        expect(replacements).toEqual({
+            [managedPath]: expectedManagedDest,
+        });
+        await expect(
+            fs.access(
+                path.join(tempRootDir, "project", "assets", "secret.png")
+            )
+        ).rejects.toThrow();
     });
 });

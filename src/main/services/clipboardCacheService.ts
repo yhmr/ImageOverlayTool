@@ -57,7 +57,7 @@ export const saveClipboardImageToCache = async (
 };
 
 export const isManagedClipboardCachePath = (targetPath: string): boolean => {
-    if (!targetPath) {
+    if (!targetPath || targetPath.includes("\0")) {
         return false;
     }
     return isPathInDirectory(targetPath, getCacheDirectory());

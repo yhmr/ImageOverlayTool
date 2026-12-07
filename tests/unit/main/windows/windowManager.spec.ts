@@ -54,6 +54,7 @@ const {
 
         const createMockWindow = (options?: unknown) => {
             const listeners: Record<string, Listener[]> = {};
+            const webContentsListeners: Record<string, Listener[]> = {};
             let isVisible = true;
             let isDestroyed = false;
 
@@ -61,6 +62,17 @@ const {
                 if (!listeners[event]) listeners[event] = [];
                 listeners[event].push(handler);
             });
+            const webContentsOn = vi.fn((event: string, handler: Listener) => {
+                if (!webContentsListeners[event]) {
+                    webContentsListeners[event] = [];
+                }
+                webContentsListeners[event].push(handler);
+            });
+            const emitWebContents = (event: string, ...args: unknown[]) => {
+                [...(webContentsListeners[event] ?? [])].forEach((h) =>
+                    h(...args)
+                );
+            };
             const off = (event: string, handler: Listener) => {
                 listeners[event] = (listeners[event] ?? []).filter(
                     (h) => h !== handler
@@ -84,7 +96,9 @@ const {
                     send: vi.fn(),
                     id: windows.length + 1,
                     setWindowOpenHandler: vi.fn(),
+                    on: webContentsOn,
                     openDevTools: vi.fn(),
+                    __emit: emitWebContents,
                 },
                 on,
                 once,
@@ -218,7 +232,9 @@ type MockWindow = {
         setWindowOpenHandler: (
             handler: (details: { url: string }) => { action: "allow" | "deny" }
         ) => void;
+        on: (event: string, handler: Listener) => void;
         openDevTools: (options?: { mode: "detach" }) => void;
+        __emit: (event: string, ...args: unknown[]) => void;
     };
     on: (event: string, handler: Listener) => void;
     once: (event: string, handler: Listener) => void;
@@ -478,7 +494,7 @@ describe("WindowManager", () => {
         });
     });
 
-    it("registers external link handler for main window", () => {
+    it("registers deny-by-default window open handler and will-navigate guard for main window", () => {
         const mainWindow = requireWindow(windowManager.createMainWindow(), "main window");
         const setWindowOpenHandler = vi.mocked(
             mainWindow.webContents.setWindowOpenHandler
@@ -491,7 +507,94 @@ describe("WindowManager", () => {
 
         expect(handler({ url: "https://example.com" })).toEqual({ action: "deny" });
         expect(shellMock.openExternal).toHaveBeenCalledWith("https://example.com");
-        expect(handler({ url: "file:///tmp/a.txt" })).toEqual({ action: "allow" });
+
+        shellMock.openExternal.mockClear();
+        expect(handler({ url: "file:///tmp/a.txt" })).toEqual({ action: "deny" });
+        expect(handler({ url: "javascript:alert(1)" })).toEqual({ action: "deny" });
+        expect(handler({ url: "about:blank" })).toEqual({ action: "deny" });
+        expect(shellMock.openExternal).not.toHaveBeenCalled();
+
+        const blockedNavEvent = { preventDefault: vi.fn() };
+        mainWindow.webContents.__emit(
+            "will-navigate",
+            blockedNavEvent,
+            "https://evil.example.com"
+        );
+        expect(blockedNavEvent.preventDefault).toHaveBeenCalledTimes(1);
+
+        const blockedFileEvent = { preventDefault: vi.fn() };
+        mainWindow.webContents.__emit(
+            "will-navigate",
+            blockedFileEvent,
+            "file:///etc/passwd"
+        );
+        expect(blockedFileEvent.preventDefault).toHaveBeenCalledTimes(1);
+    });
+
+    it("registers deny-all window open handler and will-navigate guards on splash and settings windows", async () => {
+        const launchPromise = windowManager.launchMainWindow();
+        const splashWindow = requireWindow(browserWindowState.windows[0], "splash window");
+        splashWindow.__emit("ready-to-show");
+        await launchPromise;
+
+        const imageSettingsWindow = requireWindow(
+            windowManager.createImageSettingsWindow(),
+            "image settings window"
+        );
+        const dimensionSettingsWindow = requireWindow(
+            windowManager.createDimensionSettingsWindow(),
+            "dimension settings window"
+        );
+
+        for (const win of [
+            splashWindow,
+            imageSettingsWindow,
+            dimensionSettingsWindow,
+        ]) {
+            const setWindowOpenHandler = vi.mocked(
+                win.webContents.setWindowOpenHandler
+            );
+            expect(setWindowOpenHandler).toHaveBeenCalledWith(expect.any(Function));
+            const [handler] = setWindowOpenHandler.mock.lastCall ?? [];
+            if (typeof handler !== "function") {
+                throw new Error("window open handler should be registered");
+            }
+
+            expect(handler({ url: "https://example.com" })).toEqual({ action: "deny" });
+            expect(handler({ url: "file:///tmp/evil.html" })).toEqual({ action: "deny" });
+            expect(shellMock.openExternal).not.toHaveBeenCalled();
+
+            const navEvent = { preventDefault: vi.fn() };
+            win.webContents.__emit(
+                "will-navigate",
+                navEvent,
+                "https://evil.example.com"
+            );
+            expect(navEvent.preventDefault).toHaveBeenCalledTimes(1);
+        }
+    });
+
+    it("allows same-route reload on will-navigate in dev mode and blocks other origins", () => {
+        mockIs.dev = true;
+        process.env["ELECTRON_RENDERER_URL"] = "http://localhost:5173";
+
+        const mainWindow = requireWindow(windowManager.createMainWindow(), "main window");
+
+        const allowedEvent = { preventDefault: vi.fn() };
+        mainWindow.webContents.__emit(
+            "will-navigate",
+            allowedEvent,
+            "http://localhost:5173/main-window/"
+        );
+        expect(allowedEvent.preventDefault).not.toHaveBeenCalled();
+
+        const blockedOriginEvent = { preventDefault: vi.fn() };
+        mainWindow.webContents.__emit(
+            "will-navigate",
+            blockedOriginEvent,
+            "http://evil.example.com/main-window/"
+        );
+        expect(blockedOriginEvent.preventDefault).toHaveBeenCalledTimes(1);
     });
 
     it("toggles image settings window visibility and persists bounds when hidden", () => {
