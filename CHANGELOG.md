@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.3](https://github.com/yhmr/ImageOverlayTool/compare/v1.3.2...v1.3.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ux:** resolve P0 fatal UX bugs ([#120](https://github.com/yhmr/ImageOverlayTool/issues/120)) ([a9d2632](https://github.com/yhmr/ImageOverlayTool/commit/a9d2632e987f8987e762f2563dccb3bbfdcd4733))
+* **ux:** resolve P0 fatal UX bugs for dimension drawing, lock controls, empty color presets, and window frame border ([d8dffc9](https://github.com/yhmr/ImageOverlayTool/commit/d8dffc901410941c4b50babe594c57b3e6508823))
+* **window:** clamp off-screen restored window positions into display workArea ([02ee1a0](https://github.com/yhmr/ImageOverlayTool/commit/02ee1a012eef8bec121ab5a10e7d605a58724c2a))
+* **window:** clamp off-screen restored window positions into display workArea ([25b92a8](https://github.com/yhmr/ImageOverlayTool/commit/25b92a8e632eb5b06437b3f757d1029227e65f33))
+
 ## [1.3.2](https://github.com/yhmr/ImageOverlayTool/compare/v1.3.1...v1.3.2) (2026-12-01)
 
 
