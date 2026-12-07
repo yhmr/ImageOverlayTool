@@ -1,19 +1,30 @@
 import type Store from "electron-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("electron", () => ({
-    screen: {
-        getPrimaryDisplay: () => ({
-            workAreaSize: {
-                width: 1920,
-                height: 1080,
-            },
-        }),
-    },
-    app: {
-        isPackaged: true,
-    },
-}));
+vi.mock("electron", () => {
+    const primaryDisplay = {
+        workArea: {
+            x: 0,
+            y: 0,
+            width: 1920,
+            height: 1080,
+        },
+        workAreaSize: {
+            width: 1920,
+            height: 1080,
+        },
+    };
+
+    return {
+        screen: {
+            getPrimaryDisplay: () => primaryDisplay,
+            getAllDisplays: () => [primaryDisplay],
+        },
+        app: {
+            isPackaged: true,
+        },
+    };
+});
 
 import {
     DEFAULT_IMAGE_SETTINGS_WINDOW_SIZE,

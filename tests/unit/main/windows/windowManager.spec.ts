@@ -6,6 +6,7 @@ const {
     appMock,
     shellMock,
     dialogMock,
+    screenMock,
     browserWindowState,
 } =
     vi.hoisted(() => {
@@ -36,6 +37,16 @@ const {
         const dialogMock = {
             showOpenDialog: vi.fn(),
             showMessageBoxSync: vi.fn().mockReturnValue(1),
+        };
+
+        const primaryDisplay = {
+            workArea: { x: 0, y: 0, width: 1920, height: 1080 },
+            workAreaSize: { width: 1920, height: 1080 },
+        };
+
+        const screenMock = {
+            getPrimaryDisplay: vi.fn(() => primaryDisplay),
+            getAllDisplays: vi.fn(() => [primaryDisplay]),
         };
 
         const windows: MockWindow[] = [];
@@ -80,6 +91,7 @@ const {
                 loadURL: vi.fn(),
                 loadFile: vi.fn(),
                 getPosition: vi.fn<() => [number, number]>(() => [100, 200]),
+                setPosition: vi.fn<(x: number, y: number) => void>(),
                 getSize: vi.fn<() => [number, number]>(() => [800, 600]),
                 isMaximized: vi.fn(() => false),
                 maximize: vi.fn(),
@@ -138,6 +150,7 @@ const {
             appMock,
             shellMock,
             dialogMock,
+            screenMock,
             browserWindowState: {
                 windows,
                 createMockWindow,
@@ -164,6 +177,7 @@ vi.mock("electron", () => {
         BrowserWindow: MockBrowserWindow,
         app: appMock,
         shell: shellMock,
+        screen: screenMock,
         globalShortcut: {
             register: vi.fn(),
             unregisterAll: vi.fn(),
@@ -211,6 +225,7 @@ type MockWindow = {
     loadURL: (url: string) => void;
     loadFile: (filePath: string) => void;
     getPosition: () => [number, number];
+    setPosition: (x: number, y: number) => void;
     getSize: () => [number, number];
     isMaximized: () => boolean;
     maximize: () => void;
@@ -1004,6 +1019,55 @@ describe("WindowManager", () => {
         expect(windows).toContain(mainWindow);
         expect(windows).toContain(imageWindow);
         expect(windows).not.toContain(dimensionWindow);
+    });
+
+    it("repositions off-screen image settings window into primary workArea when re-shown", () => {
+        windowManager.createImageSettingsWindow();
+        const settingsWindow = requireWindow(
+            windowManager.getImageSettingsWindow(),
+            "image settings window"
+        );
+        settingsWindow.__setVisible(false);
+        vi.mocked(settingsWindow.getPosition).mockReturnValue([2400, 150]);
+        vi.mocked(settingsWindow.getSize).mockReturnValue([400, 500]);
+
+        expect(windowManager.toggleImageSettingsWindow()).toBe(true);
+
+        expect(settingsWindow.setPosition).toHaveBeenCalledWith(1520, 150);
+        expect(settingsWindow.show).toHaveBeenCalledTimes(1);
+        expect(settingsWindow.focus).toHaveBeenCalledTimes(1);
+    });
+
+    it("repositions off-screen dimension settings window into primary workArea when re-shown", () => {
+        windowManager.createDimensionSettingsWindow();
+        const settingsWindow = requireWindow(
+            windowManager.getDimensionSettingsWindow(),
+            "dimension settings window"
+        );
+        settingsWindow.__setVisible(false);
+        vi.mocked(settingsWindow.getPosition).mockReturnValue([-1000, 200]);
+        vi.mocked(settingsWindow.getSize).mockReturnValue([460, 560]);
+
+        expect(windowManager.toggleDimensionSettingsWindow()).toBe(true);
+
+        expect(settingsWindow.setPosition).toHaveBeenCalledWith(0, 200);
+        expect(settingsWindow.show).toHaveBeenCalledTimes(1);
+        expect(settingsWindow.focus).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps on-screen settings window position unchanged when re-shown", () => {
+        windowManager.createImageSettingsWindow();
+        const settingsWindow = requireWindow(
+            windowManager.getImageSettingsWindow(),
+            "image settings window"
+        );
+        settingsWindow.__setVisible(false);
+        vi.mocked(settingsWindow.getPosition).mockReturnValue([100, 200]);
+        vi.mocked(settingsWindow.getSize).mockReturnValue([400, 500]);
+
+        expect(windowManager.toggleImageSettingsWindow()).toBe(true);
+
+        expect(settingsWindow.setPosition).not.toHaveBeenCalled();
     });
 });
 

@@ -11,6 +11,7 @@ import {
     normalizeWindowColorPresets,
 } from "../../shared/types/AppConfig";
 import { calcCenterPosition } from "../utils/calcCenterPosition";
+import { resolveVisibleWindowPosition } from "../utils/resolveVisibleWindowPosition";
 import { Point } from "../../shared/types/Point";
 import { Size } from "../../shared/types/Size";
 
@@ -101,26 +102,13 @@ export class WindowRepository implements IWindowRepository {
     }
 
     getImageSettingsWindowPositionAndSize(): { pos: Point; size: Size } {
-        const { pos, size } = this.getPositionAndSize(
+        return this.getPositionAndSize(
             "imageSettingsWindow.pos",
             "imageSettingsWindow.size",
             DEFAULT_IMAGE_SETTINGS_WINDOW_SIZE,
-            { x: 0, y: 0 }
+            { x: 0, y: 0 },
+            MIN_IMAGE_SETTINGS_WINDOW_SIZE
         );
-
-        return {
-            pos,
-            size: {
-                width: Math.max(
-                    size.width,
-                    MIN_IMAGE_SETTINGS_WINDOW_SIZE.width
-                ),
-                height: Math.max(
-                    size.height,
-                    MIN_IMAGE_SETTINGS_WINDOW_SIZE.height
-                ),
-            },
-        };
     }
 
     saveImageSettingsWindowPositionAndSize(
@@ -132,26 +120,13 @@ export class WindowRepository implements IWindowRepository {
     }
 
     getDimensionSettingsWindowPositionAndSize(): { pos: Point; size: Size } {
-        const { pos, size } = this.getPositionAndSize(
+        return this.getPositionAndSize(
             "dimensionSettingsWindow.pos",
             "dimensionSettingsWindow.size",
             DEFAULT_DIMENSION_SETTINGS_WINDOW_SIZE,
-            { x: 40, y: 40 }
+            { x: 40, y: 40 },
+            MIN_DIMENSION_SETTINGS_WINDOW_SIZE
         );
-
-        return {
-            pos,
-            size: {
-                width: Math.max(
-                    size.width,
-                    MIN_DIMENSION_SETTINGS_WINDOW_SIZE.width
-                ),
-                height: Math.max(
-                    size.height,
-                    MIN_DIMENSION_SETTINGS_WINDOW_SIZE.height
-                ),
-            },
-        };
     }
 
     saveDimensionSettingsWindowPositionAndSize(
@@ -175,33 +150,65 @@ export class WindowRepository implements IWindowRepository {
             | "imageSettingsWindow.size"
             | "dimensionSettingsWindow.size",
         defaultSize: Size,
-        defaultPos: Point
+        defaultPos: Point,
+        minSize?: Size
     ): { pos: Point; size: Size } {
-        const storedPos = this.store.get(posKey);
-        const [x, y] = Array.isArray(storedPos)
-            ? storedPos
-            : [defaultPos.x, defaultPos.y];
-
         const storedSize = this.store.get(sizeKey);
-        const [width, height] = Array.isArray(storedSize)
-            ? storedSize
-            : [defaultSize.width, defaultSize.height];
+        const [rawWidth, rawHeight] =
+            Array.isArray(storedSize) &&
+            storedSize.length >= 2 &&
+            typeof storedSize[0] === "number" &&
+            Number.isFinite(storedSize[0]) &&
+            storedSize[0] > 0 &&
+            typeof storedSize[1] === "number" &&
+            Number.isFinite(storedSize[1]) &&
+            storedSize[1] > 0
+                ? [storedSize[0], storedSize[1]]
+                : [defaultSize.width, defaultSize.height];
 
-        return {
-            pos: { x, y },
-            size: { width, height },
+        const size: Size = {
+            width: minSize ? Math.max(rawWidth, minSize.width) : rawWidth,
+            height: minSize ? Math.max(rawHeight, minSize.height) : rawHeight,
         };
+
+        const storedPos = this.store.get(posKey);
+        const [rawX, rawY] =
+            Array.isArray(storedPos) &&
+            storedPos.length >= 2 &&
+            typeof storedPos[0] === "number" &&
+            Number.isFinite(storedPos[0]) &&
+            typeof storedPos[1] === "number" &&
+            Number.isFinite(storedPos[1])
+                ? [storedPos[0], storedPos[1]]
+                : [defaultPos.x, defaultPos.y];
+
+        const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+        const workAreas = screen
+            .getAllDisplays()
+            .map((display) => display.workArea);
+        const pos = resolveVisibleWindowPosition(
+            { x: rawX, y: rawY },
+            size,
+            workAreas,
+            primaryWorkArea
+        );
+
+        return { pos, size };
     }
 
     private getDefaultCenterPosition(): number[] {
-        const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-        return calcCenterPosition(
-            { width, height },
+        const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+        const [offsetX, offsetY] = calcCenterPosition(
+            {
+                width: primaryWorkArea.width,
+                height: primaryWorkArea.height,
+            },
             {
                 width: DEFAULT_MAIN_WINDOW_SIZE.width,
                 height: DEFAULT_MAIN_WINDOW_SIZE.height,
             }
         );
+        return [primaryWorkArea.x + offsetX, primaryWorkArea.y + offsetY];
     }
 
     private shouldPersistNormalizedPresets(
