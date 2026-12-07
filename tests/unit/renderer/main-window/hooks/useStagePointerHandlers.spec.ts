@@ -270,4 +270,40 @@ describe("useStagePointerHandlers", () => {
         expect(setKonvaDragButtons).toHaveBeenLastCalledWith([0]);
         expect(stage.draggable).toHaveBeenLastCalledWith(false);
     });
+
+    it("resets active pointer session on window mouseup outside stage", () => {
+        const stage: StageStub = {
+            draggable: vi.fn(),
+        };
+        const onMouseUpDimension = vi.fn();
+        const { result } = renderHook(() =>
+            useStagePointerHandlers(
+                createParams({
+                    stageRef: createStageRef(stage),
+                    isDimensionMode: true,
+                    onMouseUpDimension,
+                })
+            )
+        );
+
+        result.current.onMouseDown(createPointerEvent("Stage", 2));
+        expect(stage.draggable).toHaveBeenLastCalledWith(true);
+
+        window.dispatchEvent(new MouseEvent("mouseup"));
+
+        expect(onMouseUpDimension).toHaveBeenCalledTimes(1);
+        expect(setKonvaDragButtons).toHaveBeenLastCalledWith([0]);
+        expect(stage.draggable).toHaveBeenLastCalledWith(false);
+    });
+
+    it("ignores window mouseup when pointer session is already idle", () => {
+        const onMouseUpDimension = vi.fn();
+        renderHook(() =>
+            useStagePointerHandlers(createParams({ onMouseUpDimension }))
+        );
+
+        window.dispatchEvent(new MouseEvent("mouseup"));
+
+        expect(onMouseUpDimension).not.toHaveBeenCalled();
+    });
 });

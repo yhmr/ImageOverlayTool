@@ -39,6 +39,7 @@ export function ImageListItemControls({
     onSaveCacheImageAs,
 }: ImageListItemControlsProps) {
     const { t } = useTranslation();
+    const isLocked = Boolean(imageSet.locked);
 
     return (
         <>
@@ -54,6 +55,7 @@ export function ImageListItemControls({
                 <TransparencyControl
                     transparency={imageSet.transparency}
                     onChange={onChangeTransparency}
+                    disabled={isLocked}
                 />
             )}
 
@@ -61,13 +63,18 @@ export function ImageListItemControls({
                 !isMissing &&
                 imageSet.initAnchorPos &&
                 imageSet.currentAnchorPos && (
-                    <ScaleControl scale={imageScale} onChange={onChangeScale} />
+                    <ScaleControl
+                        scale={imageScale}
+                        onChange={onChangeScale}
+                        disabled={isLocked}
+                    />
                 )}
 
             {imageSet.path && !isMissing && imageSet.currentAnchorPos && (
                 <RotationControl
                     rotation={imageSet.rotation || 0}
                     onRotationChange={onChangeRotation}
+                    disabled={isLocked}
                 />
             )}
 
@@ -77,6 +84,7 @@ export function ImageListItemControls({
                         variant="outline"
                         size="sm"
                         className="flex-1"
+                        disabled={isLocked}
                         onClick={onResetTransformation}
                         data-testid="settings.image-item.reset-transformation"
                         title={t(
@@ -91,6 +99,7 @@ export function ImageListItemControls({
                         <FilterControl
                             filters={filters}
                             onFilterChange={onChangeFilters}
+                            disabled={isLocked}
                         />
                     </div>
                 </div>

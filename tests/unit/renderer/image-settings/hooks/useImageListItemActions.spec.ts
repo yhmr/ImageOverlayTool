@@ -388,4 +388,22 @@ describe("useImageListItemActions", () => {
         );
         failed.unmount();
     });
+
+    it("ignores edit actions when imageSet is locked", () => {
+        const lockedImageSet = createImageSet({ locked: true });
+        const { result } = renderActions({ imageSet: lockedImageSet });
+
+        act(() => {
+            result.current.changeTransparency(0.9);
+            result.current.changeRotation(90);
+            result.current.changeScale(2);
+            result.current.resetTransformation();
+            result.current.changeFilters({
+                binarization: { enabled: true, threshold: 200 },
+                hsv: { enabled: true, h: 10, s: 20, v: 30 },
+            });
+        });
+
+        expect(useAppStore.getState().imageSets[0]).toEqual(lockedImageSet);
+    });
 });

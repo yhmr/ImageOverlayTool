@@ -69,7 +69,24 @@ export const OverlayControls = ({
         if (rbRef.current) rbRef.current.draggable(true);
     }, [imageSet.locked]);
 
+    const handleLineDragStart = useCallback(
+        (e: Konva.KonvaEventObject<DragEvent>) => {
+            if (imageSet.locked) return;
+            onDragStart(e);
+        },
+        [imageSet.locked, onDragStart]
+    );
+
+    const handleLineDragEnd = useCallback(
+        (e: Konva.KonvaEventObject<DragEvent>) => {
+            if (imageSet.locked) return;
+            onDragEnd(e);
+        },
+        [imageSet.locked, onDragEnd]
+    );
+
     const circleDragHandler = useCallback(() => {
+        if (imageSet.locked) return;
         if (ltRef.current && lbRef.current && rtRef.current && rbRef.current) {
             onUpdateAnchorWrapper({
                 lt: {
@@ -90,7 +107,25 @@ export const OverlayControls = ({
                 },
             });
         }
-    }, [onUpdateAnchorWrapper]);
+    }, [imageSet.locked, onUpdateAnchorWrapper]);
+
+    // ロック状態変更時にドラッグ可否を確実にリセットする
+    useLayoutEffect(() => {
+        const nodes = [
+            lineRef.current,
+            ltRef.current,
+            lbRef.current,
+            rtRef.current,
+            rbRef.current,
+        ];
+        for (const node of nodes) {
+            if (!node) continue;
+            if (imageSet.locked && node.isDragging?.()) {
+                node.stopDrag?.();
+            }
+            node.draggable(false);
+        }
+    }, [imageSet.locked]);
 
     // アンカー位置の同期
     useLayoutEffect(() => {
@@ -149,12 +184,13 @@ export const OverlayControls = ({
         <>
             <Line
                 ref={lineRef}
+                draggable={false}
                 closed={true}
                 stroke={strokeColor}
                 strokeWidth={OVERLAY_STROKE_WIDTH}
                 onMouseDown={onMouseDown}
-                onDragStart={onDragStart}
-                onDragEnd={onDragEnd}
+                onDragStart={handleLineDragStart}
+                onDragEnd={handleLineDragEnd}
             />
             {!imageSet.locked && (
                 <>

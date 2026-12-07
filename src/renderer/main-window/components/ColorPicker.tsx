@@ -92,10 +92,13 @@ export function ColorPicker(props: ColorPickerProps) {
         selectedPresetIndex === null
             ? null
             : presets[selectedPresetIndex] ?? null;
+    const canAddPreset = Boolean(onAddPreset) && !isCurrentColorInPresets;
     const canUpdateSelectedPreset =
         Boolean(onUpdatePreset) &&
         Boolean(selectedPresetColor) &&
         selectedPresetColor?.toLowerCase() !== color.toLowerCase();
+    const shouldShowSwatchesArea =
+        presets.length > 0 || canAddPreset || canUpdateSelectedPreset;
 
     return (
         <>
@@ -125,7 +128,7 @@ export function ColorPicker(props: ColorPickerProps) {
                 <HexAlphaColorPicker color={color} onChange={onColorChange} />
 
                 {/* Swatches area */}
-                {presets && presets.length > 0 && (
+                {shouldShowSwatchesArea && (
                     <div className="flex flex-wrap gap-2 pt-2 border-t justify-start items-center w-full max-w-[200px]">
                         {presets.map((presetColor, index) => (
                             <div

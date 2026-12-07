@@ -16,10 +16,11 @@ interface TransparencyControlProps {
     /** 透過度（0 = 不透明, 1 = 完全透明） */
     transparency: number;
     onChange: (value: number) => void;
+    disabled?: boolean;
 }
 
 export function TransparencyControl(props: TransparencyControlProps) {
-    const { transparency, onChange } = props;
+    const { transparency, onChange, disabled = false } = props;
     const { t } = useTranslation();
     const label = t("render.image_settings.transparency");
 
@@ -33,6 +34,7 @@ export function TransparencyControl(props: TransparencyControlProps) {
                 min={TRANSPARENCY_MIN}
                 max={TRANSPARENCY_MAX}
                 step={TRANSPARENCY_SLIDER_STEP}
+                disabled={disabled}
                 onValueChange={(values) => onChange(values[0])}
                 className="min-w-0 flex-grow"
                 data-testid="settings.image-item.transparency.slider"
@@ -43,6 +45,7 @@ export function TransparencyControl(props: TransparencyControlProps) {
                 max={TRANSPARENCY_PERCENT_MAX}
                 step={1}
                 precision={1}
+                disabled={disabled}
                 aria-label={label}
                 onCommit={(percent) => onChange(fromPercent(percent))}
                 className="w-[56px]"

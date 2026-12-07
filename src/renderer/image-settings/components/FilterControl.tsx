@@ -23,6 +23,7 @@ const VALUE_RANGE = { min: -100, max: 100, step: 1 } as const;
 interface FilterControlProps {
     filters: ImageSet["filters"];
     onFilterChange: (filters: ImageSet["filters"]) => void;
+    disabled?: boolean;
 }
 
 /**
@@ -34,9 +35,17 @@ function FilterSliderRow(props: {
     value: number;
     range: { min: number; max: number; step: number };
     testId: string;
+    disabled?: boolean;
     onValueChange: (value: number) => void;
 }) {
-    const { label, value, range, testId, onValueChange } = props;
+    const {
+        label,
+        value,
+        range,
+        testId,
+        disabled = false,
+        onValueChange,
+    } = props;
 
     return (
         <div className="grid gap-1">
@@ -48,6 +57,7 @@ function FilterSliderRow(props: {
                     max={range.max}
                     step={range.step}
                     precision={0}
+                    disabled={disabled}
                     aria-label={label}
                     onCommit={onValueChange}
                     className="w-[64px]"
@@ -59,6 +69,7 @@ function FilterSliderRow(props: {
                 max={range.max}
                 step={range.step}
                 value={[value]}
+                disabled={disabled}
                 data-testid={testId}
                 onValueChange={(val) => onValueChange(val[0])}
             />
@@ -66,7 +77,11 @@ function FilterSliderRow(props: {
     );
 }
 
-export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
+export function FilterControl({
+    filters,
+    onFilterChange,
+    disabled = false,
+}: FilterControlProps) {
     const { t } = useTranslation();
 
     // デフォルト値の安全な取得
@@ -99,6 +114,7 @@ export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
                     variant="outline"
                     size="sm"
                     className="w-full"
+                    disabled={disabled}
                     data-testid="settings.filters.trigger"
                 >
                     <Settings2 className="mr-2 h-4 w-4" />
@@ -125,6 +141,7 @@ export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
                             <Switch
                                 id="binarization-switch"
                                 checked={binarization.enabled}
+                                disabled={disabled}
                                 data-testid="settings.filters.binarization.switch"
                                 onCheckedChange={(checked) =>
                                     handleBinarizationChange({
@@ -140,6 +157,7 @@ export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
                                     value={binarization.threshold}
                                     range={THRESHOLD_RANGE}
                                     testId="settings.filters.binarization.threshold"
+                                    disabled={disabled}
                                     onValueChange={(threshold) =>
                                         handleBinarizationChange({ threshold })
                                     }
@@ -157,6 +175,7 @@ export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
                             <Switch
                                 id="hsv-switch"
                                 checked={hsv.enabled}
+                                disabled={disabled}
                                 data-testid="settings.filters.hsv.switch"
                                 onCheckedChange={(checked) =>
                                     handleHSVChange({ enabled: checked })
@@ -170,21 +189,32 @@ export function FilterControl({ filters, onFilterChange }: FilterControlProps) {
                                     value={hsv.h}
                                     range={HUE_RANGE}
                                     testId="settings.filters.hsv.h"
-                                    onValueChange={(h) => handleHSVChange({ h })}
+                                    disabled={disabled}
+                                    onValueChange={(h) =>
+                                        handleHSVChange({ h })
+                                    }
                                 />
                                 <FilterSliderRow
-                                    label={t("render.image_settings.saturation")}
+                                    label={t(
+                                        "render.image_settings.saturation"
+                                    )}
                                     value={hsv.s}
                                     range={SATURATION_RANGE}
                                     testId="settings.filters.hsv.s"
-                                    onValueChange={(s) => handleHSVChange({ s })}
+                                    disabled={disabled}
+                                    onValueChange={(s) =>
+                                        handleHSVChange({ s })
+                                    }
                                 />
                                 <FilterSliderRow
                                     label={t("render.image_settings.value")}
                                     value={hsv.v}
                                     range={VALUE_RANGE}
                                     testId="settings.filters.hsv.v"
-                                    onValueChange={(v) => handleHSVChange({ v })}
+                                    disabled={disabled}
+                                    onValueChange={(v) =>
+                                        handleHSVChange({ v })
+                                    }
                                 />
                             </div>
                         )}
