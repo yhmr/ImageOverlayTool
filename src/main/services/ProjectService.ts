@@ -1,7 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
 import log from "../logger";
-import { deleteClipboardCacheFileIfManaged } from "./clipboardCacheService";
+import {
+    deleteClipboardCacheFileIfManaged,
+    isManagedClipboardCachePath,
+} from "./clipboardCacheService";
 
 export class ProjectService {
     private async fileExists(targetPath: string): Promise<boolean> {
@@ -43,6 +46,14 @@ export class ProjectService {
         const replacements: Record<string, string> = {};
         for (const sourcePath of new Set(cacheImagePaths)) {
             if (!sourcePath || typeof sourcePath !== "string") {
+                continue;
+            }
+
+            if (!isManagedClipboardCachePath(sourcePath)) {
+                log.warn(
+                    "[ProjectService] materializeCacheImages ignored unmanaged cache path",
+                    sourcePath
+                );
                 continue;
             }
 

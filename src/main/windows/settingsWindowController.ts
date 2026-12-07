@@ -1,4 +1,5 @@
 import path from "path";
+import { pathToFileURL } from "url";
 import { BrowserWindow, screen } from "electron";
 import { is, platform } from "@electron-toolkit/utils";
 import { IWindowRepository } from "../repositories/WindowRepository";
@@ -8,6 +9,7 @@ import {
     MIN_IMAGE_SETTINGS_WINDOW_SIZE,
 } from "../../shared/types/AppConfig";
 import { resolveVisibleWindowPosition } from "../utils/resolveVisibleWindowPosition";
+import { attachWindowNavigationGuards } from "./windowNavigationGuard";
 
 interface SettingsWindowControllerOptions {
     windowRepository: IWindowRepository;
@@ -66,6 +68,22 @@ export class SettingsWindowController {
             },
         });
 
+        const devRendererUrl =
+            is.dev && process.env["ELECTRON_RENDERER_URL"]
+                ? `${process.env["ELECTRON_RENDERER_URL"]}/image-settings/`
+                : null;
+        const rendererFilePath = path.join(
+            __dirname,
+            "../renderer/image-settings/index.html"
+        );
+        const allowedUrl =
+            devRendererUrl ?? pathToFileURL(rendererFilePath).toString();
+
+        attachWindowNavigationGuards(this.imageSettingsWindow, {
+            allowedUrl,
+            allowExternalHttpOpen: false,
+        });
+
         this.imageSettingsWindow.on("ready-to-show", () => {
             this.imageSettingsWindow?.show();
         });
@@ -89,14 +107,10 @@ export class SettingsWindowController {
             this.imageSettingsWindow?.hide();
         });
 
-        if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-            this.imageSettingsWindow.loadURL(
-                process.env["ELECTRON_RENDERER_URL"] + "/image-settings/"
-            );
+        if (devRendererUrl) {
+            this.imageSettingsWindow.loadURL(devRendererUrl);
         } else {
-            this.imageSettingsWindow.loadFile(
-                path.join(__dirname, "../renderer/image-settings/index.html")
-            );
+            this.imageSettingsWindow.loadFile(rendererFilePath);
         }
 
         log.info("Image settings window created");
@@ -144,6 +158,22 @@ export class SettingsWindowController {
             },
         });
 
+        const devRendererUrl =
+            is.dev && process.env["ELECTRON_RENDERER_URL"]
+                ? `${process.env["ELECTRON_RENDERER_URL"]}/dimension-settings/`
+                : null;
+        const rendererFilePath = path.join(
+            __dirname,
+            "../renderer/dimension-settings/index.html"
+        );
+        const allowedUrl =
+            devRendererUrl ?? pathToFileURL(rendererFilePath).toString();
+
+        attachWindowNavigationGuards(this.dimensionSettingsWindow, {
+            allowedUrl,
+            allowExternalHttpOpen: false,
+        });
+
         this.dimensionSettingsWindow.on("ready-to-show", () => {
             this.dimensionSettingsWindow?.show();
         });
@@ -168,17 +198,10 @@ export class SettingsWindowController {
             this.options.resetDimensionInteractionState();
         });
 
-        if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-            this.dimensionSettingsWindow.loadURL(
-                process.env["ELECTRON_RENDERER_URL"] + "/dimension-settings/"
-            );
+        if (devRendererUrl) {
+            this.dimensionSettingsWindow.loadURL(devRendererUrl);
         } else {
-            this.dimensionSettingsWindow.loadFile(
-                path.join(
-                    __dirname,
-                    "../renderer/dimension-settings/index.html"
-                )
-            );
+            this.dimensionSettingsWindow.loadFile(rendererFilePath);
         }
 
         log.info("Dimension settings window created");

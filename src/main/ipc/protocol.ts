@@ -5,7 +5,7 @@ import { protocol, net } from "electron";
 import { pathToFileURL } from "url";
 import log from "../logger";
 
-const ALLOWED_LOCAL_FILE_EXTENSIONS = new Set([
+export const ALLOWED_LOCAL_FILE_EXTENSIONS = new Set([
     ".png",
     ".jpg",
     ".jpeg",
@@ -17,6 +17,32 @@ const ALLOWED_LOCAL_FILE_EXTENSIONS = new Set([
     ".tif",
     ".tiff",
 ]);
+
+const SVG_SECURITY_HEADERS: Record<string, string> = {
+    "Content-Type": "image/svg+xml",
+    "Content-Security-Policy":
+        "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    "X-Content-Type-Options": "nosniff",
+};
+
+const getNormalizedExtension = (filePath: string): string =>
+    path.extname(filePath.replace(/\\/g, "/")).toLowerCase();
+
+export const isAllowedLocalFileExtension = (filePath: string): boolean =>
+    ALLOWED_LOCAL_FILE_EXTENSIONS.has(getNormalizedExtension(filePath));
+
+const applySvgSecurityHeaders = (response: Response): Response => {
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(SVG_SECURITY_HEADERS)) {
+        headers.set(key, value);
+    }
+
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
+};
 
 const resolveLocalFilePathFromUrl = (requestUrl: string): string | null => {
     try {
@@ -33,11 +59,17 @@ const resolveLocalFilePathFromUrl = (requestUrl: string): string | null => {
             }
 
             const resolvedPath = decodeURIComponent(url.pathname);
+            if (resolvedPath.includes("\0")) {
+                return null;
+            }
             const normalizedPath = path.normalize(resolvedPath);
             return path.isAbsolute(normalizedPath) ? normalizedPath : null;
         }
 
         let resolvedPath = decodeURIComponent(`${url.host}${url.pathname}`);
+        if (resolvedPath.includes("\0")) {
+            return null;
+        }
 
         // URL pathname starts with "/" on Windows absolute paths
         if (/^\/[a-zA-Z]:\//.test(resolvedPath)) {
@@ -92,19 +124,29 @@ export function setupProtocolHandler() {
             return new Response("Bad Request", { status: 400 });
         }
 
-        const extension = path.extname(localPath).toLowerCase();
-        if (!ALLOWED_LOCAL_FILE_EXTENSIONS.has(extension)) {
+        if (!isAllowedLocalFileExtension(localPath)) {
             return new Response("Forbidden", { status: 403 });
         }
 
         try {
-            const stat = await fs.stat(localPath);
+            const realPath = await fs.realpath(localPath);
+            const realExtension = getNormalizedExtension(realPath);
+            if (!ALLOWED_LOCAL_FILE_EXTENSIONS.has(realExtension)) {
+                return new Response("Forbidden", { status: 403 });
+            }
+
+            const stat = await fs.stat(realPath);
             if (!stat.isFile()) {
                 return new Response("Not Found", { status: 404 });
             }
 
-            const finalFileUrl = pathToFileURL(localPath).toString();
-            return net.fetch(finalFileUrl);
+            const finalFileUrl = pathToFileURL(realPath).toString();
+            const response = await net.fetch(finalFileUrl);
+            if (realExtension === ".svg") {
+                return applySvgSecurityHeaders(response);
+            }
+
+            return response;
         } catch (e) {
             log.error("Protocol error:", e);
             return new Response("Not Found", { status: 404 });

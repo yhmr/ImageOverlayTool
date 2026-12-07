@@ -1,6 +1,7 @@
 import { ipcMain } from "electron";
 import { projectIpcContracts } from "../../../shared/ipc/contracts/project";
 import log from "../../logger";
+import { validateProjectFilePathSyntax } from "./pathValidation";
 import type { ProjectHandlerContext } from "./types";
 
 /**
@@ -23,11 +24,9 @@ export const registerProjectCacheHandlers = (
             const projectFilePath = payload?.projectFilePath;
             const cacheImagePaths = payload?.cacheImagePaths;
 
-            if (
-                !projectFilePath ||
-                typeof projectFilePath !== "string" ||
-                !Array.isArray(cacheImagePaths)
-            ) {
+            const validatedProjectFilePath =
+                validateProjectFilePathSyntax(projectFilePath);
+            if (!validatedProjectFilePath || !Array.isArray(cacheImagePaths)) {
                 throw new Error(
                     "Invalid payload for project:materializeCacheImages"
                 );
@@ -36,7 +35,7 @@ export const registerProjectCacheHandlers = (
             try {
                 const replacements =
                     await context.projectService.materializeCacheImages(
-                        projectFilePath,
+                        validatedProjectFilePath,
                         cacheImagePaths
                     );
                 log.info("[IPC] project:materializeCacheImages completed", {

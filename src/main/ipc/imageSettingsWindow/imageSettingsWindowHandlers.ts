@@ -9,11 +9,15 @@ import {
 import { IMAGE_FILTERS } from "../../../shared/constants/imageFormats";
 import { fromLocalFileUrl } from "../../../shared/utils/localFileUrl";
 import log from "../../logger";
+import { isAllowedLocalFileExtension } from "../protocol";
 import type { ImageSettingsWindowHandlerDependencies } from "./types";
+
+const hasPathTraversalSegment = (targetPath: string): boolean =>
+    targetPath.split(/[\\/]/).includes("..");
 
 /**
  * URIスキーム(local-file:// 等)や通常のパス文字列から、ローカルファイルシステムの絶対パスを解決します。
- * パス・トラバーサル等を防ぎ、安全な絶対パスのみを許可します。
+ * パス・トラバーサルや非画像拡張子を防ぎ、安全な絶対画像パスのみを許可します。
  *
  * @param value パスまたはURLを含む文字列
  * @returns 解決され検証された絶対パス文字列 (無効な場合はnull)
@@ -22,21 +26,32 @@ const resolveLocalFilePath = (value: string): string | null => {
     const isAbsoluteFilesystemPath = (targetPath: string): boolean =>
         path.isAbsolute(targetPath) || path.win32.isAbsolute(targetPath);
 
-    if (!value || typeof value !== "string") {
+    if (!value || typeof value !== "string" || value.includes("\0")) {
         return null;
     }
 
-    if (value.startsWith("local-file://")) {
-        const parsed = fromLocalFileUrl(value);
-        if (!parsed) {
-            return null;
-        }
-        const normalizedPath = path.normalize(parsed);
-        return isAbsoluteFilesystemPath(normalizedPath) ? normalizedPath : null;
+    const rawPath = value.startsWith("local-file://")
+        ? fromLocalFileUrl(value)
+        : value;
+
+    if (
+        !rawPath ||
+        rawPath.includes("\0") ||
+        hasPathTraversalSegment(rawPath)
+    ) {
+        return null;
     }
 
-    const normalizedPath = path.normalize(value);
-    return isAbsoluteFilesystemPath(normalizedPath) ? normalizedPath : null;
+    const normalizedPath = path.normalize(rawPath);
+    if (!isAbsoluteFilesystemPath(normalizedPath)) {
+        return null;
+    }
+
+    if (!isAllowedLocalFileExtension(normalizedPath)) {
+        return null;
+    }
+
+    return normalizedPath;
 };
 
 /**
@@ -109,13 +124,22 @@ export const registerImageSettingsWindowCoreHandlers = (
                 return { exists: false };
             }
 
+            let realPath: string;
             try {
-                await fs.access(resolvedPath);
+                realPath = await fs.realpath(resolvedPath);
+                if (!isAllowedLocalFileExtension(realPath)) {
+                    return { exists: false };
+                }
+
+                const stat = await fs.stat(realPath);
+                if (!stat.isFile()) {
+                    return { exists: false };
+                }
             } catch {
                 return { exists: false };
             }
 
-            const image = nativeImage.createFromPath(resolvedPath);
+            const image = nativeImage.createFromPath(realPath);
             if (image.isEmpty()) {
                 return { exists: true };
             }

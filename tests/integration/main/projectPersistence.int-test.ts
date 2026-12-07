@@ -3,10 +3,14 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const { mockGetPath } = vi.hoisted(() => ({
+    mockGetPath: vi.fn(),
+}));
+
 vi.mock("electron", () => ({
     app: {
         isPackaged: true,
-        getPath: () => process.cwd(),
+        getPath: mockGetPath,
     },
 }));
 
@@ -17,9 +21,12 @@ import type { ProjectFile } from "@/shared/types/ProjectFile";
 
 describe("Main integration: project persistence", () => {
     let tempRootDir: string;
+    let userDataDir: string;
 
     beforeEach(async () => {
         tempRootDir = await fs.mkdtemp(path.join(os.tmpdir(), "iot-int-"));
+        userDataDir = path.join(tempRootDir, "user-data");
+        mockGetPath.mockReturnValue(userDataDir);
     });
 
     afterEach(async () => {
@@ -31,7 +38,7 @@ describe("Main integration: project persistence", () => {
         const service = new ProjectService();
 
         const projectDir = path.join(tempRootDir, "project");
-        const cacheDir = path.join(tempRootDir, "cache");
+        const cacheDir = path.join(userDataDir, "clipboard-cache");
         await fs.mkdir(projectDir, { recursive: true });
         await fs.mkdir(cacheDir, { recursive: true });
 

@@ -1,7 +1,9 @@
 import path from "path";
+import { pathToFileURL } from "url";
 import { BrowserWindow } from "electron";
 import { is } from "@electron-toolkit/utils";
 import log from "../logger";
+import { attachWindowNavigationGuards } from "./windowNavigationGuard";
 
 /**
  * スプラッシュウィンドウの生成・表示時間管理・破棄を担当する
@@ -32,6 +34,22 @@ export class SplashLifecycle {
             },
         });
 
+        const devRendererUrl =
+            is.dev && process.env["ELECTRON_RENDERER_URL"]
+                ? `${process.env["ELECTRON_RENDERER_URL"]}/splash/`
+                : null;
+        const rendererFilePath = path.join(
+            __dirname,
+            "../renderer/splash/index.html"
+        );
+        const allowedUrl =
+            devRendererUrl ?? pathToFileURL(rendererFilePath).toString();
+
+        attachWindowNavigationGuards(this.splashWindow, {
+            allowedUrl,
+            allowExternalHttpOpen: false,
+        });
+
         const showPromise = new Promise<BrowserWindow>((resolve) => {
             this.splashWindow?.once("ready-to-show", () => {
                 this.splashWindow?.show();
@@ -42,14 +60,10 @@ export class SplashLifecycle {
             });
         });
 
-        if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-            this.splashWindow.loadURL(
-                process.env["ELECTRON_RENDERER_URL"] + "/splash/"
-            );
+        if (devRendererUrl) {
+            this.splashWindow.loadURL(devRendererUrl);
         } else {
-            this.splashWindow.loadFile(
-                path.join(__dirname, "../renderer/splash/index.html")
-            );
+            this.splashWindow.loadFile(rendererFilePath);
         }
 
         return showPromise;
