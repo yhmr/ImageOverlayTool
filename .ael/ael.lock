@@ -1,0 +1,750 @@
+{
+  "entities": {
+    "invariant.clipboard_cache_managed_deletion_only": {
+      "verifier_files": {
+        "tests/integration/main/clipboardCacheService.int-test.ts": {
+          "content_hash": "0ccce46f8e44054b1132ff3486cd2ea168a735440406d36e66faa96cceda4571"
+        },
+        "tests/unit/main/services/clipboardCacheService.spec.ts": {
+          "content_hash": "57afa1b89704d440079e82e3118cdf83fbcbd81d0aa1f9403c1c93ce26846b2e"
+        }
+      }
+    },
+    "invariant.local_file_protocol_image_only_get": {
+      "verifier_files": {
+        "tests/unit/main/ipc/protocol.spec.ts": {
+          "content_hash": "591aee34f6670b9b56d30656c0a91676e47785d8bf7e82d07d0bc253bdd55513"
+        }
+      }
+    },
+    "invariant.restored_window_position_visible": {
+      "verifier_files": {
+        "tests/unit/main/repositories/WindowRepository.spec.ts": {
+          "content_hash": "51cdb294b0205c50f9e80c0e80ca1eae3b37bd421ee9c6403651789263420f36"
+        },
+        "tests/unit/main/utils/resolveVisibleWindowPosition.spec.ts": {
+          "content_hash": "0cb02bdfa5ac02d09ed40d7a77548bb1cec47e329d907536600db5a2e3468d4d"
+        }
+      }
+    },
+    "invariant.sandboxed_renderer_isolation": {
+      "verifier_files": {
+        "tests/unit/main/windows/windowManager.spec.ts": {
+          "content_hash": "2f9fbf7359a6f4a1b998a1534cc2fdcf997be5f61b7f526e71977044ccaac8e3"
+        },
+        "tests/unit/preload/index.spec.ts": {
+          "content_hash": "34141c3f421732c4c0f29c845cf9946d5ad7b1d16643f454bbe9af4b202547a2"
+        }
+      }
+    },
+    "invariant.scene_click_through_requires_always_on_top": {
+      "verifier_files": {
+        "tests/integration/main/sceneLaunchIntent.int-test.ts": {
+          "content_hash": "c93517d61a47412d32bf10b40a4938e1480d5fc1e2dcb7cbc52287ce584408f1"
+        },
+        "tests/unit/main/bootstrap/startupLaunch.spec.ts": {
+          "content_hash": "2b618a0ee75083e2ad30bdeb3d3f92b1f3f1658b3ff5b6decd42cbf2999c64ad"
+        }
+      }
+    },
+    "invariant.scene_fallback_on_invalid_input": {
+      "verifier_files": {
+        "tests/integration/main/sceneLaunchIntent.int-test.ts": {
+          "content_hash": "c93517d61a47412d32bf10b40a4938e1480d5fc1e2dcb7cbc52287ce584408f1"
+        },
+        "tests/unit/main/repositories/sceneSchema.spec.ts": {
+          "content_hash": "e347370593c3d0a26fa13f54f93cddc5dc73dadd67284a85e8ce19b61455fe8a"
+        }
+      }
+    },
+    "invariant.system_mutation_excludes_undo_history": {
+      "verifier_files": {
+        "tests/unit/renderer/hooks/useBroadcastProjectData.spec.ts": {
+          "content_hash": "bfe0b9ec5aaf3b8ecb96eb68587d198166b73ac1e3d95495d0dfd7cbd3ab1e72"
+        },
+        "tests/unit/renderer/services/syncBroadcaster.spec.ts": {
+          "content_hash": "b7d06c0e35b51dc25fd420157acda97bbbef7df416eb7b584a0005cc82f92364"
+        },
+        "tests/unit/renderer/store/useAppStore.spec.ts": {
+          "content_hash": "8c2fbbec4358f4ce00e8a2f10f976834f947e1bb6a44a0e0c8e00d579dad814c"
+        }
+      }
+    },
+    "component.i18n": {
+      "signatures": {
+        "src::i18n::languages::normalizeLanguage": {
+          "file": "src/i18n/languages.ts",
+          "signature_hash": "c6c3134b28bd0d24408b1f3ff2a6abab4dc8e458c990d3ebdda36c9fbfe3f931"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/i18n/languages.spec.ts": {
+          "content_hash": "cb4384ed38ea3f5e51858888b8c6956163999e23dd93459f7c97886d63273d6a"
+        },
+        "tests/unit/i18n/mainI18n.spec.ts": {
+          "content_hash": "2d408e452d69e7108ab7e3bbf2e242f21511563e2c3e0f8c92eb09b6b4b06176"
+        },
+        "tests/unit/i18n/translationConsistency.spec.ts": {
+          "content_hash": "bc76fb4b56580a1621fec3883e4d2e6f43e8cf3d56e6ad7d123bd7abe3c7cc89"
+        }
+      }
+    },
+    "component.main_bootstrap": {
+      "signatures": {
+        "src::main::bootstrap::cliRouter::resolveStartupCliRoute": {
+          "file": "src/main/bootstrap/cliRouter.ts",
+          "signature_hash": "78ebb72f6b925ad94d12dabeaf761d485757187ad5c1595a156a431ea4c2174f"
+        },
+        "src::main::bootstrap::startupLaunch::resolveStartupLaunchPlan": {
+          "file": "src/main/bootstrap/startupLaunch.ts",
+          "signature_hash": "1598e61c5b9263d5c939077bd3688320773ef5a4de22a4f9f5740a004a8989ce"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/bootstrap/cliRouter.spec.ts": {
+          "content_hash": "1fe99be8315c1d21992ec3ee74aeb23b81fd6533bd6f442cb601b7a1cc16e149"
+        },
+        "tests/unit/main/bootstrap/singleInstance.spec.ts": {
+          "content_hash": "1e30176ec44391e280f4e50549e33474fce3a0510d0416e83d734d22a69f1811"
+        },
+        "tests/unit/main/bootstrap/startupLaunch.spec.ts": {
+          "content_hash": "2b618a0ee75083e2ad30bdeb3d3f92b1f3f1658b3ff5b6decd42cbf2999c64ad"
+        },
+        "tests/unit/main/index.spec.ts": {
+          "content_hash": "e154658f35022e191097b3aaebf57107f6d28fbcc97e3af23b1525eebffb7cdc"
+        }
+      }
+    },
+    "component.main_core": {
+      "signatures": {
+        "src::main::utils::resolveVisibleWindowPosition::resolveVisibleWindowPosition": {
+          "file": "src/main/utils/resolveVisibleWindowPosition.ts",
+          "signature_hash": "5426a36754ded052c8eac191d9288eadb62f61f49e2f507fc04015bb6dc275cc"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/logger.spec.ts": {
+          "content_hash": "f619d8330df535584c91eba03fa8788a9ce3c0aa0aa984bea2f1dcfb0cbc3a06"
+        },
+        "tests/unit/main/utils/calcCenterPosition.spec.ts": {
+          "content_hash": "7791c2fafc33f1c349a565c482953760fae948892bb530a1d4ab9120adf923d2"
+        },
+        "tests/unit/main/utils/resolveVisibleWindowPosition.spec.ts": {
+          "content_hash": "0cb02bdfa5ac02d09ed40d7a77548bb1cec47e329d907536600db5a2e3468d4d"
+        }
+      }
+    },
+    "component.main_ipc": {
+      "signatures": {
+        "src::main::ipc::protocol::registerLocalResourceProtocol": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "4ec6828749b0c4566c3534bd91a89e0e10fd8b622175bc66488b1264737e6c56"
+        },
+        "src::main::ipc::protocol::setupProtocolHandler": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "ec0ad6e1c54d55c70ccb29370df5af5729c4dcfbcbe2b713b5af283e15799e50"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/projectIpcRoundTrip.int-test.ts": {
+          "content_hash": "a2376de7bfffa0aeabc9ec5f707fc0ddcc19d602453d80c82eaca1ea99017448"
+        },
+        "tests/unit/main/ipc/appConfig.spec.ts": {
+          "content_hash": "6c9850de300668a68fb3714fc2cc63718eb950bf0968b140b036e402a1344493"
+        },
+        "tests/unit/main/ipc/project.spec.ts": {
+          "content_hash": "37b3c7e175dc5254dead002f7fb6c7294600a392698a639b2f09ebcae2af216f"
+        },
+        "tests/unit/main/ipc/protocol.spec.ts": {
+          "content_hash": "591aee34f6670b9b56d30656c0a91676e47785d8bf7e82d07d0bc253bdd55513"
+        }
+      }
+    },
+    "component.main_repositories": {
+      "signatures": {
+        "src::main::repositories::SettingsRepository::SettingsRepository": {
+          "file": "src/main/repositories/SettingsRepository.ts",
+          "signature_hash": "ab56d8975f240a5d81a2907944c7f01b692191ef37e4e47e7b96f48ef4ebe438"
+        },
+        "src::main::repositories::WindowRepository::WindowRepository": {
+          "file": "src/main/repositories/WindowRepository.ts",
+          "signature_hash": "11e5d18c5debed52472767f59182ac67df0f222e27657f0d9899c7f01446d825"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/repositoryBranches.int-test.ts": {
+          "content_hash": "27e91a601b47e69be4a5a0910830ef96049303c4df564f94a0e39532e89924ee"
+        },
+        "tests/unit/main/repositories/ProjectRepository.spec.ts": {
+          "content_hash": "b06eaeea66fb2e695ce51a7e98ced244cd7556876ac064a46cd476772a04c351"
+        },
+        "tests/unit/main/repositories/WindowRepository.spec.ts": {
+          "content_hash": "51cdb294b0205c50f9e80c0e80ca1eae3b37bd421ee9c6403651789263420f36"
+        }
+      }
+    },
+    "component.main_services": {
+      "signatures": {
+        "src::main::services::ProjectService::ProjectService": {
+          "file": "src/main/services/ProjectService.ts",
+          "signature_hash": "997c3024355e4abbb958e24027cda9f9fff70600ee920bae57aaa3edf44a3a02"
+        },
+        "src::main::services::clipboardCacheService::saveClipboardImageToCache": {
+          "file": "src/main/services/clipboardCacheService.ts",
+          "signature_hash": "841419b59ecf869732bced67d9814af2507b2d5f816fa8c55ae8c9dc6645b0dc"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/services/ProjectService.spec.ts": {
+          "content_hash": "cb8258a02f46b4ca5b533b0bcd5953c6847296f0c7b93de600ed3a3241911728"
+        },
+        "tests/unit/main/services/captureService.spec.ts": {
+          "content_hash": "10f879ff23a03818c6b9d8a6a31a652856e0c2e84d7b3c464a955e0c88ccba62"
+        },
+        "tests/unit/main/services/clipboardCacheService.spec.ts": {
+          "content_hash": "57afa1b89704d440079e82e3118cdf83fbcbd81d0aa1f9403c1c93ce26846b2e"
+        }
+      }
+    },
+    "component.main_windows": {
+      "signatures": {
+        "src::main::windows::mainWindowLifecycle::MainWindowLifecycle": {
+          "file": "src/main/windows/mainWindowLifecycle.ts",
+          "signature_hash": "e6c43c37769df8291ec927562eee74407753134629241076ad25b0cd39220b23"
+        },
+        "src::main::windows::windowManager::WindowManager": {
+          "file": "src/main/windows/windowManager.ts",
+          "signature_hash": "bd8dd29d2bb7822e20e84488b190666605f95aa25aa4bb1f9736f131f21e8811"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/windows/broadcast.spec.ts": {
+          "content_hash": "d41cb4d0a06bfefb1ea072fd85ab980a337ff190ae2eb876e8b74c14a1283740"
+        },
+        "tests/unit/main/windows/windowManager.spec.ts": {
+          "content_hash": "2f9fbf7359a6f4a1b998a1534cc2fdcf997be5f61b7f526e71977044ccaac8e3"
+        },
+        "tests/unit/main/windows/windowShortcutManager.spec.ts": {
+          "content_hash": "247cef19b6c97b6345ed5853780462312e394d399532ad109f8bd0eafadae066"
+        }
+      }
+    },
+    "component.preload": {
+      "verifier_files": {
+        "tests/unit/preload/index.spec.ts": {
+          "content_hash": "34141c3f421732c4c0f29c845cf9946d5ad7b1d16643f454bbe9af4b202547a2"
+        }
+      }
+    },
+    "component.renderer_dimension_settings": {
+      "signatures": {
+        "src::renderer::dimension-settings::components::DimensionLineSettingsPanel::DimensionLineSettingsPanel": {
+          "file": "src/renderer/dimension-settings/components/DimensionLineSettingsPanel.tsx",
+          "signature_hash": "fa30d2d3f20b7287e5eb766ab7ae192377c63889cf1968233aaef6c57359a4b3"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/dimension-settings/components/DimensionLineSettingsPanel.spec.tsx": {
+          "content_hash": "081d2cf61c80cf003e766fb4029f785c4a3e71626dd279baf73c2e7e9e3cdf53"
+        }
+      }
+    },
+    "component.renderer_hooks": {
+      "signatures": {
+        "src::renderer::hooks::useBroadcastProjectData::useBroadcastProjectData": {
+          "file": "src/renderer/hooks/useBroadcastProjectData.ts",
+          "signature_hash": "63597dccdc499a21f92247a499d3e7d44d7bd61e4a461247d1479ac321ada8b2"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/hooks/useBroadcastProjectData.spec.ts": {
+          "content_hash": "bfe0b9ec5aaf3b8ecb96eb68587d198166b73ac1e3d95495d0dfd7cbd3ab1e72"
+        },
+        "tests/unit/renderer/hooks/useCapture.spec.ts": {
+          "content_hash": "c45500c9fd195f32b04187ac693777fa5ef8b9c85aba5f669e71d77ccbee9061"
+        },
+        "tests/unit/renderer/hooks/useImageDrop.spec.ts": {
+          "content_hash": "77a50332ad1100f754f761f6e212c1f5e784b41971c525d7266f3d7db23271d2"
+        },
+        "tests/unit/renderer/hooks/useProjectDataSyncHooks.spec.ts": {
+          "content_hash": "5adba8eb014540aeb44dcd9c14f90dc5835c6840a1964db44226a187b5ed9ba9"
+        }
+      }
+    },
+    "component.renderer_image_settings": {
+      "signatures": {
+        "src::renderer::image-settings::hooks::useImageListItemActions::useImageListItemActions": {
+          "file": "src/renderer/image-settings/hooks/useImageListItemActions.ts",
+          "signature_hash": "842ac70addf440fd884f89ba0ceaec5691724c1300aa4e9501b63a920c8b4658"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/image-settings/components/ImageList.spec.tsx": {
+          "content_hash": "0517bf269c99a1a2d71a71ac92b934ca5b62d48292b0a1765b53f6b75708855d"
+        },
+        "tests/unit/renderer/image-settings/hooks/useImageListItemActions.spec.ts": {
+          "content_hash": "431820e99ad03759d039642a35dd77ae301d339009c42ccb04793b7fa63ed3dd"
+        }
+      }
+    },
+    "component.renderer_main_window": {
+      "signatures": {
+        "src::renderer::main-window::services::projectCommandService::createProjectCommandService": {
+          "file": "src/renderer/main-window/services/projectCommandService.ts",
+          "signature_hash": "70b3a74a06d88970dacdbb4ba4ccd6d8f75c4d20794a0e5d84340b7374eeb536"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/main-window/services/projectCommandService.spec.ts": {
+          "content_hash": "00df2238392c86b76a31b188c8720e2de3fecf90e398f130c103d45ce8a4bbd0"
+        },
+        "tests/unit/renderer/workflows/projectWorkflow.spec.tsx": {
+          "content_hash": "72118a32972e400f3e38b675f39dea437534e78dbca01d126c88ec8021659c47"
+        }
+      }
+    },
+    "component.renderer_services": {
+      "signatures": {
+        "src::renderer::services::ipcService::getIPCService": {
+          "file": "src/renderer/services/ipcService.ts",
+          "signature_hash": "6583d7313c872ed121a998e07c169086a9b6e4ffa2d87a9ac0144315cd1ceb38"
+        },
+        "src::renderer::services::sync::syncBroadcaster::createSyncBroadcaster": {
+          "file": "src/renderer/services/sync/syncBroadcaster.ts",
+          "signature_hash": "397667e25d621b3f99cec7e3366747aced2dbfcd878777c3cdb70fb986521922"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/services/ipcContract.spec.ts": {
+          "content_hash": "28b9b26e39b50412999d73e523cf58f8e0ede5649c289abb87c1a8d537d9ca1a"
+        },
+        "tests/unit/renderer/services/ipcService.spec.ts": {
+          "content_hash": "478899954a405e33dcd5eadf29c3f85cc6b413ee29c0d01e2bfff47caea364a6"
+        },
+        "tests/unit/renderer/services/syncBroadcaster.spec.ts": {
+          "content_hash": "b7d06c0e35b51dc25fd420157acda97bbbef7df416eb7b584a0005cc82f92364"
+        }
+      }
+    },
+    "component.renderer_splash": {
+      "signatures": {
+        "src::renderer::splash::main::Splash": {
+          "file": "src/renderer/splash/main.tsx",
+          "signature_hash": "8cec59346b8a91c940b14854585f65d9e7d10dc5404729ebf06ff5552e73718e"
+        }
+      }
+    },
+    "component.renderer_store": {
+      "signatures": {
+        "src::renderer::store::useAppStore::AppState": {
+          "file": "src/renderer/store/useAppStore.ts",
+          "signature_hash": "69f517f1307f441b04fadcb7c05a8656c2b84f4847542b4b23152c8064f44cfe"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/store/selectors/selectors.spec.ts": {
+          "content_hash": "f982485140f9434a989453cc09d8f39629a7ede4437a26308a480d1138c7e69c"
+        },
+        "tests/unit/renderer/store/useAppStore.spec.ts": {
+          "content_hash": "8c2fbbec4358f4ce00e8a2f10f976834f947e1bb6a44a0e0c8e00d579dad814c"
+        }
+      }
+    },
+    "component.renderer_ui_lib": {
+      "signatures": {
+        "src::renderer::utils::anchorUtils::calculateAnchorScale": {
+          "file": "src/renderer/utils/anchorUtils.ts",
+          "signature_hash": "5e7b76f3e6d6c1425498c71ddaacafd0d0ffe48d7b470546276d821fc1d864c7"
+        },
+        "src::renderer::utils::anchorUtils::resetTransformation": {
+          "file": "src/renderer/utils/anchorUtils.ts",
+          "signature_hash": "8f51965aee7ccba59d2b8904e57bb7f53ab1854dc054f6064e691a4fb3f98afe"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/factories/imageSetFactory.spec.ts": {
+          "content_hash": "4dc93d966c376453da2deb6845987fa520a4f98b1d6bdf6661bf3ef513ec10cc"
+        },
+        "tests/unit/renderer/utils/anchorUtils.spec.ts": {
+          "content_hash": "b39afea4584142a9455b01374e52456383a3ef101f3c51072df1c4350f45bc53"
+        },
+        "tests/unit/renderer/utils/imageProcessing.spec.ts": {
+          "content_hash": "768babf185d57022f2f4e1a12a11dfb82a65bd91a537baf0add2436bc1fecf8b"
+        }
+      }
+    },
+    "component.shared": {
+      "signatures": {
+        "src::shared::ipc::contract::defineEventContract": {
+          "file": "src/shared/ipc/contract.ts",
+          "signature_hash": "eb0e493df96b1a46467f3fa58c998f484af18ba0dc0163a992ad3f2d04934867"
+        },
+        "src::shared::ipc::contract::defineInvokeContract": {
+          "file": "src/shared/ipc/contract.ts",
+          "signature_hash": "5ca101a2f373fb71bed3e90b1300c08f0460d5d7f19dfef3b620cbc05c835983"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/shared/constants/imageFormats.spec.ts": {
+          "content_hash": "72790db0a6ec28e29a90a7c1fc623fa31cce8641be04d653ae9905a31b2f7557"
+        },
+        "tests/unit/shared/utils/localFileUrl.spec.ts": {
+          "content_hash": "28edb11c588753c4cf192923e228a7e50186cf406eaeab1bf28352f5ec73a0e5"
+        }
+      }
+    },
+    "interface.cli_result_contract_v1": {
+      "signatures": {
+        "src::main::bootstrap::cliResult::createCliErrorResult": {
+          "file": "src/main/bootstrap/cliResult.ts",
+          "signature_hash": "51587d85a6e93cc141edcd4a908b3d34169bff8eaddfd06cb12a2193160e9af4"
+        },
+        "src::main::bootstrap::cliResult::createCliSuccessResult": {
+          "file": "src/main/bootstrap/cliResult.ts",
+          "signature_hash": "142706b9363c74d1b56fc5651011b4d66a2c456504f830187a6c57c98f37344d"
+        },
+        "src::main::bootstrap::cliResult::stringifyCliJsonResult": {
+          "file": "src/main/bootstrap/cliResult.ts",
+          "signature_hash": "e564d05da1194bfabce76a91bca91e06f9b893eba0f4150aa693ec98c7ab6e1e"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/bootstrap/cliResult.spec.ts": {
+          "content_hash": "46011cf6878064c1e3bdfed8bed0a5cc8c76653f8b618edd36c98d96ec4fea82"
+        },
+        "tests/unit/main/bootstrap/controlCommandResult.spec.ts": {
+          "content_hash": "7161c3a8ba246dbb95437ff2e031ba305cd3c04b32534f04bed0a89fb4fc4012"
+        }
+      }
+    },
+    "interface.ipc_electron_api": {
+      "signatures": {
+        "src::shared::ipc::contract::defineEventContract": {
+          "file": "src/shared/ipc/contract.ts",
+          "signature_hash": "eb0e493df96b1a46467f3fa58c998f484af18ba0dc0163a992ad3f2d04934867"
+        },
+        "src::shared::ipc::contract::defineInvokeContract": {
+          "file": "src/shared/ipc/contract.ts",
+          "signature_hash": "5ca101a2f373fb71bed3e90b1300c08f0460d5d7f19dfef3b620cbc05c835983"
+        },
+        "src::shared::ipc::contract::invokeByContract": {
+          "file": "src/shared/ipc/contract.ts",
+          "signature_hash": "ebb492c3060fed61e6547d0c384ea12de2ba44dc87cf8e57f4e8242ce6174964"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/preload/index.spec.ts": {
+          "content_hash": "34141c3f421732c4c0f29c845cf9946d5ad7b1d16643f454bbe9af4b202547a2"
+        },
+        "tests/unit/renderer/services/ipcContract.spec.ts": {
+          "content_hash": "28b9b26e39b50412999d73e523cf58f8e0ede5649c289abb87c1a8d537d9ca1a"
+        },
+        "tests/unit/renderer/services/ipcService.spec.ts": {
+          "content_hash": "478899954a405e33dcd5eadf29c3f85cc6b413ee29c0d01e2bfff47caea364a6"
+        }
+      }
+    },
+    "interface.local_file_protocol": {
+      "signatures": {
+        "src::main::ipc::protocol::registerLocalResourceProtocol": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "4ec6828749b0c4566c3534bd91a89e0e10fd8b622175bc66488b1264737e6c56"
+        },
+        "src::main::ipc::protocol::setupProtocolHandler": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "ec0ad6e1c54d55c70ccb29370df5af5729c4dcfbcbe2b713b5af283e15799e50"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/ipc/protocol.spec.ts": {
+          "content_hash": "591aee34f6670b9b56d30656c0a91676e47785d8bf7e82d07d0bc253bdd55513"
+        },
+        "tests/unit/shared/utils/localFileUrl.spec.ts": {
+          "content_hash": "28edb11c588753c4cf192923e228a7e50186cf406eaeab1bf28352f5ec73a0e5"
+        }
+      }
+    },
+    "interface.project_file_format": {
+      "signatures": {
+        "src::main::repositories::projectSchema::parseAndMigrateProjectFile": {
+          "file": "src/main/repositories/projectSchema.ts",
+          "signature_hash": "2c2a6af1b2c41dc5b1d03aab15663686fa320ec948e16ddabed84fcf3fd5f0b7"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/projectPersistence.int-test.ts": {
+          "content_hash": "6c6ae9c11184b80b13849c27890fdbeac23868a6b4f86d3ce14ab5db3e7700ce"
+        },
+        "tests/unit/main/repositories/projectSchema.spec.ts": {
+          "content_hash": "86b688f9926d1aff8bb8d5aea22f81911c4d1714c9cba67045245e741d885508"
+        }
+      }
+    },
+    "interface.scene_input_v1": {
+      "signatures": {
+        "src::main::repositories::launchIntent::resolveLaunchIntentFromScene": {
+          "file": "src/main/repositories/launchIntent.ts",
+          "signature_hash": "b1d8446f18790b1e12ebb4331bf29e82d34f6b7d4fceec2230498b4383043cc7"
+        },
+        "src::main::repositories::sceneLoader::loadResolvedSceneFileFromPath": {
+          "file": "src/main/repositories/sceneLoader.ts",
+          "signature_hash": "3e8c6f2c58c4e8cf26c3526d767ce00a1fa79d793423f84e4b75698ab30421da"
+        },
+        "src::main::repositories::sceneSchema::parseSceneFile": {
+          "file": "src/main/repositories/sceneSchema.ts",
+          "signature_hash": "4d865c9a0a73402946af3f323ef9dd28d8d1e05faa4937f1e1db05776369b3b5"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/sceneLaunchIntent.int-test.ts": {
+          "content_hash": "c93517d61a47412d32bf10b40a4938e1480d5fc1e2dcb7cbc52287ce584408f1"
+        },
+        "tests/unit/main/repositories/sceneSchema.spec.ts": {
+          "content_hash": "e347370593c3d0a26fa13f54f93cddc5dc73dadd67284a85e8ce19b61455fe8a"
+        }
+      }
+    },
+    "operation.main_bootstrap::resolve_cli_route": {
+      "signatures": {
+        "src::main::bootstrap::cliRouter::resolveSecondInstanceCliRoute": {
+          "file": "src/main/bootstrap/cliRouter.ts",
+          "signature_hash": "2cbf754140691ded0ec5912b22a2053ea0a687aeb284cad1dc891746ae505283"
+        },
+        "src::main::bootstrap::cliRouter::resolveStartupCliRoute": {
+          "file": "src/main/bootstrap/cliRouter.ts",
+          "signature_hash": "78ebb72f6b925ad94d12dabeaf761d485757187ad5c1595a156a431ea4c2174f"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/bootstrap/cliRouter.spec.ts": {
+          "content_hash": "1fe99be8315c1d21992ec3ee74aeb23b81fd6533bd6f442cb601b7a1cc16e149"
+        }
+      }
+    },
+    "operation.main_bootstrap::resolve_startup_launch_plan": {
+      "signatures": {
+        "src::main::bootstrap::startupLaunch::resolveStartupLaunchPlan": {
+          "file": "src/main/bootstrap/startupLaunch.ts",
+          "signature_hash": "1598e61c5b9263d5c939077bd3688320773ef5a4de22a4f9f5740a004a8989ce"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/bootstrap/startupLaunch.spec.ts": {
+          "content_hash": "2b618a0ee75083e2ad30bdeb3d3f92b1f3f1658b3ff5b6decd42cbf2999c64ad"
+        }
+      }
+    },
+    "operation.main_core::resolve_visible_window_position": {
+      "signatures": {
+        "src::main::utils::resolveVisibleWindowPosition::resolveVisibleWindowPosition": {
+          "file": "src/main/utils/resolveVisibleWindowPosition.ts",
+          "signature_hash": "5426a36754ded052c8eac191d9288eadb62f61f49e2f507fc04015bb6dc275cc"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/utils/resolveVisibleWindowPosition.spec.ts": {
+          "content_hash": "0cb02bdfa5ac02d09ed40d7a77548bb1cec47e329d907536600db5a2e3468d4d"
+        }
+      }
+    },
+    "operation.main_ipc::register_local_file_protocol": {
+      "signatures": {
+        "src::main::ipc::protocol::registerLocalResourceProtocol": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "4ec6828749b0c4566c3534bd91a89e0e10fd8b622175bc66488b1264737e6c56"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/ipc/protocol.spec.ts": {
+          "content_hash": "591aee34f6670b9b56d30656c0a91676e47785d8bf7e82d07d0bc253bdd55513"
+        }
+      }
+    },
+    "operation.main_ipc::setup_local_file_protocol": {
+      "signatures": {
+        "src::main::ipc::protocol::setupProtocolHandler": {
+          "file": "src/main/ipc/protocol.ts",
+          "signature_hash": "ec0ad6e1c54d55c70ccb29370df5af5729c4dcfbcbe2b713b5af283e15799e50"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/ipc/protocol.spec.ts": {
+          "content_hash": "591aee34f6670b9b56d30656c0a91676e47785d8bf7e82d07d0bc253bdd55513"
+        }
+      }
+    },
+    "operation.main_repositories::get_window_position_and_size": {
+      "signatures": {
+        "src::main::repositories::WindowRepository::WindowRepository::getWindowPositionAndSize": {
+          "file": "src/main/repositories/WindowRepository.ts",
+          "signature_hash": "e24928d350891043d7720ade8ec38925a99f5caf6d4a8dac6ee995b58ea2fa0a"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/repositories/WindowRepository.spec.ts": {
+          "content_hash": "51cdb294b0205c50f9e80c0e80ca1eae3b37bd421ee9c6403651789263420f36"
+        }
+      }
+    },
+    "operation.main_repositories::load_and_resolve_scene": {
+      "signatures": {
+        "src::main::repositories::launchIntent::resolveLaunchIntentFromScene": {
+          "file": "src/main/repositories/launchIntent.ts",
+          "signature_hash": "b1d8446f18790b1e12ebb4331bf29e82d34f6b7d4fceec2230498b4383043cc7"
+        },
+        "src::main::repositories::sceneLoader::loadResolvedSceneFileFromPath": {
+          "file": "src/main/repositories/sceneLoader.ts",
+          "signature_hash": "3e8c6f2c58c4e8cf26c3526d767ce00a1fa79d793423f84e4b75698ab30421da"
+        },
+        "src::main::repositories::sceneSchema::parseSceneFile": {
+          "file": "src/main/repositories/sceneSchema.ts",
+          "signature_hash": "4d865c9a0a73402946af3f323ef9dd28d8d1e05faa4937f1e1db05776369b3b5"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/sceneLaunchIntent.int-test.ts": {
+          "content_hash": "c93517d61a47412d32bf10b40a4938e1480d5fc1e2dcb7cbc52287ce584408f1"
+        },
+        "tests/unit/main/repositories/sceneSchema.spec.ts": {
+          "content_hash": "e347370593c3d0a26fa13f54f93cddc5dc73dadd67284a85e8ce19b61455fe8a"
+        }
+      }
+    },
+    "operation.main_repositories::parse_and_migrate_project": {
+      "signatures": {
+        "src::main::repositories::projectSchema::parseAndMigrateProjectFile": {
+          "file": "src/main/repositories/projectSchema.ts",
+          "signature_hash": "2c2a6af1b2c41dc5b1d03aab15663686fa320ec948e16ddabed84fcf3fd5f0b7"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/repositories/projectSchema.spec.ts": {
+          "content_hash": "86b688f9926d1aff8bb8d5aea22f81911c4d1714c9cba67045245e741d885508"
+        }
+      }
+    },
+    "operation.main_services::cleanup_clipboard_cache": {
+      "signatures": {
+        "src::main::services::clipboardCacheService::cleanupClipboardCache": {
+          "file": "src/main/services/clipboardCacheService.ts",
+          "signature_hash": "242236de1d9eeb0614c1fe7fb564a8b66ba5d42827b79fc969e1f7b8a11ce3ea"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/clipboardCacheService.int-test.ts": {
+          "content_hash": "0ccce46f8e44054b1132ff3486cd2ea168a735440406d36e66faa96cceda4571"
+        }
+      }
+    },
+    "operation.main_services::delete_managed_clipboard_cache": {
+      "signatures": {
+        "src::main::services::clipboardCacheService::deleteClipboardCacheFileIfManaged": {
+          "file": "src/main/services/clipboardCacheService.ts",
+          "signature_hash": "2c9108ea57909e02264442d24cc89e90d0d32ef926e3bf72e1590459832dc9a7"
+        },
+        "src::main::services::clipboardCacheService::isManagedClipboardCachePath": {
+          "file": "src/main/services/clipboardCacheService.ts",
+          "signature_hash": "50e45b88068b230e6710b309bcf300997228b7d9dbb31b5f9f5965141402228e"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/clipboardCacheService.int-test.ts": {
+          "content_hash": "0ccce46f8e44054b1132ff3486cd2ea168a735440406d36e66faa96cceda4571"
+        },
+        "tests/unit/main/services/clipboardCacheService.spec.ts": {
+          "content_hash": "57afa1b89704d440079e82e3118cdf83fbcbd81d0aa1f9403c1c93ce26846b2e"
+        }
+      }
+    },
+    "operation.main_services::materialize_project_cache_images": {
+      "signatures": {
+        "src::main::services::ProjectService::ProjectService::materializeCacheImages": {
+          "file": "src/main/services/ProjectService.ts",
+          "signature_hash": "55611e9ba60785ce79626c7d0d1e8743eaba69410aa79b589d2aca2eb313ca65"
+        }
+      },
+      "verifier_files": {
+        "tests/integration/main/projectCacheLifecycle.int-test.ts": {
+          "content_hash": "8b58fd22c9224dc21fb24c5b533ea0938b0e56ed5eb0b3b665870eed4fed27ba"
+        }
+      }
+    },
+    "operation.main_windows::create_main_window": {
+      "signatures": {
+        "src::main::windows::mainWindowLifecycle::MainWindowLifecycle::createMainWindow": {
+          "file": "src/main/windows/mainWindowLifecycle.ts",
+          "signature_hash": "7055380b2ab4bf7a213a0282342aa8d84cffe63f6b1abed75ef5e939b152d195"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/main/windows/windowManager.spec.ts": {
+          "content_hash": "2f9fbf7359a6f4a1b998a1534cc2fdcf997be5f61b7f526e71977044ccaac8e3"
+        }
+      }
+    },
+    "operation.preload::invoke_ipc_contract": {
+      "signatures": {
+        "src::preload::ipc::client::invokeIpcContract": {
+          "file": "src/preload/ipc/client.ts",
+          "signature_hash": "a78ba47ca1bae394f4ecd6a2251d3d42430d6c5cdfd57104cff6bfa2848ae290"
+        },
+        "src::preload::ipc::client::onIpcEventContract": {
+          "file": "src/preload/ipc/client.ts",
+          "signature_hash": "5dccbe7d51cb2428474872adf15235b400dfc09223e491ac7c1c66185b1d322d"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/preload/index.spec.ts": {
+          "content_hash": "34141c3f421732c4c0f29c845cf9946d5ad7b1d16643f454bbe9af4b202547a2"
+        }
+      }
+    },
+    "operation.renderer_main_window::project_command_service": {
+      "signatures": {
+        "src::renderer::main-window::services::projectCommandService::createProjectCommandService": {
+          "file": "src/renderer/main-window/services/projectCommandService.ts",
+          "signature_hash": "70b3a74a06d88970dacdbb4ba4ccd6d8f75c4d20794a0e5d84340b7374eeb536"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/main-window/services/projectCommandService.spec.ts": {
+          "content_hash": "00df2238392c86b76a31b188c8720e2de3fecf90e398f130c103d45ce8a4bbd0"
+        }
+      }
+    },
+    "operation.renderer_services::broadcast_project_sync": {
+      "signatures": {
+        "src::renderer::services::sync::syncBroadcaster::createSyncBroadcaster": {
+          "file": "src/renderer/services/sync/syncBroadcaster.ts",
+          "signature_hash": "397667e25d621b3f99cec7e3366747aced2dbfcd878777c3cdb70fb986521922"
+        },
+        "src::renderer::services::sync::syncBroadcaster::toProjectSyncSnapshot": {
+          "file": "src/renderer/services/sync/syncBroadcaster.ts",
+          "signature_hash": "864362841cee2292b55f95e5842242ba49b56086e46536dc9c577de4e68d7a87"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/services/syncBroadcaster.spec.ts": {
+          "content_hash": "b7d06c0e35b51dc25fd420157acda97bbbef7df416eb7b584a0005cc82f92364"
+        }
+      }
+    },
+    "operation.renderer_store::run_system_mutation": {
+      "signatures": {
+        "src::renderer::store::temporalHistory::clearTemporalHistory": {
+          "file": "src/renderer/store/temporalHistory.ts",
+          "signature_hash": "6622aafe0641bde3568eda1574d8df120cfd73d8d65c0f7e03b52c69ce7a8a43"
+        },
+        "src::renderer::store::temporalHistory::runAsSystemMutation": {
+          "file": "src/renderer/store/temporalHistory.ts",
+          "signature_hash": "ce95953fde1566a2e6d2bb2f292bbbf60ef1172f695dbad7eab886afabd305ed"
+        }
+      },
+      "verifier_files": {
+        "tests/unit/renderer/store/useAppStore.spec.ts": {
+          "content_hash": "8c2fbbec4358f4ce00e8a2f10f976834f947e1bb6a44a0e0c8e00d579dad814c"
+        }
+      }
+    }
+  }
+}
